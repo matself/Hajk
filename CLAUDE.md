@@ -55,7 +55,7 @@ matself/Hajk                     ← this fork; branch from `develop` (tracks up
 │   ├── client/                  End-user web map — React 19 + Vite 7 + OpenLayers 10
 │   └── admin/                   Map/layer config UI — React 16 + CRA 3 (legacy, frozen)
 ├── docs/                        Markdown docs; `admin-*.md` double as the in-app Admin manual
-│   ├── CODEBASE_REPORT.md       Deeper architecture snapshot (regenerated 2026-11-23)
+│   ├── CODEBASE_REPORT.md       Deliberate historical snapshot from 2026-07-07 (fork start)
 │   ├── DEPLOYMENT.md, migrate-to-v2-api.md, client-url-parameters.md, rfcs/
 │   └── index.html               Standalone marketing/landing page
 ├── Docker/, Dockerfile          Container builds (multi-stage: backend → client → admin)
@@ -371,9 +371,12 @@ explaining *why*, matching the existing style.
 - **The Docker build order is backend → client → admin** in one multi-stage image; the
   client stage installs and then removes `git`.
 - **Netlify** builds only the client (`netlify.toml`, base `apps/client`, publish `build`).
-- **`docs/CODEBASE_REPORT.md`** is a useful deep dive but is a dated snapshot
-  (regenerated 2026-11-23). It will drift again as the code changes — trust the source
-  tree over it once it does.
+- **`docs/CODEBASE_REPORT.md`** is a deliberate historical snapshot taken 2026-07-07, at
+  the point this fork began — it documents that baseline on purpose and is not meant to be
+  refreshed as the code moves on. Useful as a deep dive into the architecture at the time,
+  but it has already drifted (e.g. it says MUI v7 and "strict TypeScript" for the client,
+  both now inaccurate) and that is expected. Trust the source tree for current facts; don't
+  regenerate this file to "fix" the drift — that would destroy the thing it's for.
 
 ---
 
