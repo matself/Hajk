@@ -41,33 +41,10 @@ Kryssruta som aktiverar/inaktiverar infoklick (GetFeatureInfo) för lagret, dvs.
 **Infoklick-ikon (lista) (?)**
 Namnet på en Material Icon (se länken "lista" i dialogen) eller URL till en kvadratisk SVG-ikon, som visas i infoklick-resultatet för att visuellt särskilja lagrets träffar från andra lagers.
 
-## Infoklick och sökning
-
-Dessa tre fält styr hur attributvärden presenteras i sökresultat och i infoklick-listan. Alla anges som kommaseparerade listor av attributnamn (kolumnnamn i den underliggande datakällan).
-
-**Visningsfält (i resultatlistan) (?)**
-Attribut som visas som huvudrad i sökresultatlistan. Visas även som etikett i kartan för ett valt sökresultat, om verktygsinställningen "Visa resultat i kartan" är aktiv för sökverktyget.
-
-**Sekundära visningsfält (i resultatlistan) (?)**
-Attribut som visas som en andra, mindre textrad under huvudraden (Visningsfält) i sökresultatlistan.
-
-**Kort visningsfält (?)**
-Attribut som visas som en kompakt etikett bredvid sökresultatet i kartan, i ett första/inzoomat läge, om "Visa resultat i kartan" är aktivt.
-
 ## Sökning
 
-**Url**
-WFS-URL:en som söktjänsten anropar för att hämta objekt i detta lager.
-
-**Sökfält (?)**
-Kommaseparerad lista över attribut (kolumner) som sökningen matchar mot, dvs. vilka fält användarens söktext jämförs med.
-
-**Utdataformat**
-Det `outputFormat` som skickas i WFS-anropet (t.ex. `application/json` eller `GML3`), beroende på vad käll-tjänsten stödjer.
-
-**Geometrifält**
-Namnet på geometri-kolumnen i den underliggande datakällan, så att sök-/infoklick-anropen vet vilket attribut som innehåller geometrin.
+Sökkonfigurationen för sublagret (url, sökfält, visningsfält i alla varianter, utdataformat, geometrifält) redigeras inte längre här. Sedan Söklager-konsolen infördes (se [admin-soklager.md](admin-soklager.md)) visar den här dialogen bara en text som pekar dit — konsolen redigerar exakt samma underliggande fält på sublagret, men har dessutom attributbaserade väljare och en WFS `DescribeFeatureType`-slagning som den här rent textbaserade dialogen aldrig hade. Att redigera sökkonfiguration på två ställen riskerade att admin inte hittade rätt. Detta var en rent gränssnittsändring — befintliga värden på sublagret rördes inte.
 
 ---
 
-*Detta dokument beskriver läget i koden per 2026-09-23. Om fälten ändras i `wmslayerform.jsx` bör denna guide uppdateras i samma PR.*
+*Detta dokument beskriver läget i koden per 2026-11-23. Om fälten ändras i `wmslayerform.jsx` bör denna guide uppdateras i samma PR.*

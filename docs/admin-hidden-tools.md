@@ -55,9 +55,9 @@ Sedan aktiverar du verktyget på kartan som vanligt, inifrån dess eget formulä
 I den här utgåvan innehåller `availableTools` följande:
 
 ```
-Anchor, Bookmarks, Coordinates, DocumentHandler, InfoDialog, LayerComparer,
-LayerSwitcher, Location, MailForm, Mapillary, Measurer, OsmSearch, Print,
-Routing, Search, StreetView
+AddressSearch, Anchor, Bookmarks, Coordinates, DocumentHandler, InfoDialog,
+LayerComparer, LayerSwitcher, Location, MailForm, Mapillary, Measurer,
+OsmSearch, PlanChecker, Print, Routing, Search, StreetView
 ```
 
 Utöver de verktyg som är dolda i Admin saknas även `PropertyChecker` här. Det är ett kommunspecifikt plugin utan admin-formulär över huvud taget, så det kan bara styras från klientens lista.
@@ -78,4 +78,4 @@ De verktygen påverkas inte av `hiddenTools` och kan inte tas tillbaka via konfi
 
 ---
 
-*Detta dokument beskriver läget i koden per 2026-08-20.*
+*Detta dokument beskriver läget i koden per 2026-11-23.*

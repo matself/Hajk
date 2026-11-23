@@ -13,4 +13,4 @@ Saknar Instruktion (inte implementerat i det här formuläret). **Tillträde** f
 
 ---
 
-*Detta dokument beskriver läget i koden per 2026-08-13.*
+*Detta dokument beskriver läget i koden per 2026-11-23.*
