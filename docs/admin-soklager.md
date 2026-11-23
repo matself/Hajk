@@ -207,5 +207,5 @@ sökrelaterade fält och rör aldrig strukturen i övrigt.
 
 ---
 
-*Detta dokument beskriver läget i koden per 2026-09-15. Om `searchsources.jsx`
+*Detta dokument beskriver läget i koden per 2026-09-22. Om `searchsources.jsx`
 eller `SearchSourceForm.jsx` ändras bör denna guide uppdateras i samma PR.*

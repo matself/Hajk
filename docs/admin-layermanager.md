@@ -63,4 +63,4 @@ Både Vektor/WFS- och ArcGIS-formulären har en egen `describeLayer`-funktion (i
 
 ---
 
-*Detta dokument beskriver läget i koden per 2026-09-04. Om `layermanager.jsx` ändras bör denna guide uppdateras i samma PR.*
+*Detta dokument beskriver läget i koden per 2026-09-10. Om `layermanager.jsx` ändras bör denna guide uppdateras i samma PR.*

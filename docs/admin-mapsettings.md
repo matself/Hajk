@@ -131,4 +131,4 @@ Listan till vänster visar befintliga teman (filtrerbar); klick på ett tema vä
 
 ---
 
-*Detta dokument beskriver läget i koden per 2026-08-11. Om `mapsettings.jsx` ändras bör denna guide uppdateras i samma PR. Verktyg (`tooloptions.jsx` + `views/tools/*`) är inte täckt här — hör av dig om det behövs som egna dokument.*
+*Detta dokument beskriver läget i koden per 2026-11-23. Om `mapsettings.jsx` ändras bör denna guide uppdateras i samma PR. Verktyg (`tooloptions.jsx` + `views/tools/*`) är inte täckt här — hör av dig om det behövs som egna dokument.*
