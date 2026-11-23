@@ -55,7 +55,7 @@ matself/Hajk                     ← this fork; branch from `develop` (tracks up
 │   ├── client/                  End-user web map — React 19 + Vite 7 + OpenLayers 10
 │   └── admin/                   Map/layer config UI — React 16 + CRA 3 (legacy, frozen)
 ├── docs/                        Markdown docs; `admin-*.md` double as the in-app Admin manual
-│   ├── CODEBASE_REPORT.md       Deeper architecture snapshot (dated 2026-07-07, partly stale)
+│   ├── CODEBASE_REPORT.md       Deeper architecture snapshot (regenerated 2026-11-23)
 │   ├── DEPLOYMENT.md, migrate-to-v2-api.md, client-url-parameters.md, rfcs/
 │   └── index.html               Standalone marketing/landing page
 ├── Docker/, Dockerfile          Container builds (multi-stage: backend → client → admin)
@@ -167,8 +167,8 @@ src/
 
 ### 2.4 The client plugin system
 
-Every user-facing tool is a plugin under `src/plugins/<Name>/`. Currently 29 directories:
-28 registered tools plus the `Template` scaffold. (`Search` appears in `AVAILABLE_TOOLS`
+Every user-facing tool is a plugin under `src/plugins/<Name>/`. Currently 31 directories:
+30 registered tools plus the `Template` scaffold. (`Search` appears in `AVAILABLE_TOOLS`
 but lives in `src/components/Search` — it is core, not a plugin directory.)
 
 Canonical shape — `src/plugins/Dummy/` is the worked example and its `readme.md` is the
@@ -371,9 +371,9 @@ explaining *why*, matching the existing style.
 - **The Docker build order is backend → client → admin** in one multi-stage image; the
   client stage installs and then removes `git`.
 - **Netlify** builds only the client (`netlify.toml`, base `apps/client`, publish `build`).
-- **`docs/CODEBASE_REPORT.md`** is a useful deep dive but is a dated snapshot (2026-07-07)
-  and has drifted — e.g. it says MUI v7 and "strict TypeScript" for the client. Trust the
-  source tree over it.
+- **`docs/CODEBASE_REPORT.md`** is a useful deep dive but is a dated snapshot
+  (regenerated 2026-11-23). It will drift again as the code changes — trust the source
+  tree over it once it does.
 
 ---
 

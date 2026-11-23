@@ -133,7 +133,7 @@ is never sent upstream — but it does apply the moment a change is aimed at `ha
 ## Key Files for Context
 
 - `apps/client/src/` - Main client application code
-- `apps/client/src/plugins/` - 29 plugin directories: 28 registered tools + the `Template` scaffold
+- `apps/client/src/plugins/` - 31 plugin directories: 30 registered tools + the `Template` scaffold
 - `apps/admin/src/` - Admin interface code
 - `apps/backend/server/` - Backend server implementation
 - `apps/backend/App_Data/*.json` - Map configuration files
