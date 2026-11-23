@@ -55,4 +55,4 @@ Det här är ingen brist i verktyget utan i underlaget, men det påverkar hur sv
 
 ---
 
-*Detta dokument beskriver läget i koden per 2026-09-04.*
+*Detta dokument beskriver läget i koden per 2026-11-23.*
