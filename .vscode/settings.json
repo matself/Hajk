@@ -7,6 +7,22 @@
   "editor.codeActionsOnSave": {
     "source.fixAll.eslint": "explicit"
   },
+  "json.schemas": [
+    {
+      "fileMatch": [
+        "/apps/client/public/appConfig.json",
+        "/apps/client/public/appConfig.docker.json"
+      ],
+      "url": "./docs/schemas/appconfig.schema.json"
+    },
+    {
+      "fileMatch": [
+        "/apps/admin/public/config.json",
+        "/apps/admin/public/config.docker.json"
+      ],
+      "url": "./docs/schemas/admin-config.schema.json"
+    }
+  ],
   "eslint.useFlatConfig": true,
   "eslint.workingDirectories": [
     "./apps/admin",

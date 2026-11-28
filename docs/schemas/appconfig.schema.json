@@ -1,0 +1,189 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Hajk Client appConfig.json",
+  "description": "Klientens startkonfiguration. Se docs/admin-config-appconfig.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["mapserviceBase", "defaultMap", "availableTools"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "_comment": { "type": "string" },
+    "mapserviceBase": {
+      "type": "string",
+      "description": "Backendens API-adress utan avslutande snedstreck, t.ex. \"/api/v2\" eller \"http://localhost:3002/api/v2\". Tom sträng: klienten läser en lokal fil i stället för att anropa backend.",
+      "pattern": "^(|.*[^/])$"
+    },
+    "defaultMap": {
+      "type": "string",
+      "description": "Kartan som öppnas när adressen saknar parametern m. Filnamnet utan .json. Används inte när mapserviceBase är tom."
+    },
+    "availableTools": {
+      "type": "array",
+      "description": "Verktyg som installationen får ladda. Skiftlägeskänsligt. Tom eller saknad lista laddar ALLA verktyg.",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "AddressSearch",
+          "Anchor",
+          "Bookmarks",
+          "Buffer",
+          "Collector",
+          "Coordinates",
+          "DocumentHandler",
+          "Dummy",
+          "Edit",
+          "Export",
+          "Fir",
+          "FmeServer",
+          "GeosuiteExport",
+          "InfoDialog",
+          "Informative",
+          "Kir",
+          "LayerComparer",
+          "LayerSwitcher",
+          "Location",
+          "MailForm",
+          "Mapillary",
+          "Measurer",
+          "OsmSearch",
+          "PlanChecker",
+          "Print",
+          "PropertyChecker",
+          "Routing",
+          "Search",
+          "Sketch",
+          "StreetView",
+          "TimeSlider"
+        ]
+      }
+    },
+    "proxy": {
+      "type": "string",
+      "description": "Textprefix som sätts före mapserviceBase och före vissa lager- och tjänsteadresser. Normalt utelämnad."
+    },
+    "searchProxy": {
+      "type": "string",
+      "description": "Textprefix som sätts före söklagrens WFS-adress, t.ex. \"/api/v2/searchproxy/\". Tom sträng: webbläsaren anropar WFS-tjänsten direkt."
+    },
+    "hfetch": {
+      "type": "object",
+      "description": "Inställningar för klientens HTTP-anrop. Objektet ersätter standardvärdet helt, så ta med defaultOptions.",
+      "additionalProperties": false,
+      "required": ["defaultOptions"],
+      "properties": {
+        "defaultOptions": {
+          "type": "object",
+          "description": "Flaggor till fetch() för alla anrop. Standard: {\"credentials\": \"same-origin\"}."
+        },
+        "useOptionOverrides": {
+          "type": "boolean",
+          "description": "Måste vara true för att optionOverrides ska användas."
+        },
+        "optionOverrides": {
+          "type": "object",
+          "description": "Nyckel: adressmönster med *. Värde: flaggor till fetch(). Längsta matchande mönster vinner.",
+          "additionalProperties": { "type": "object" }
+        }
+      }
+    },
+    "announcements": {
+      "type": "array",
+      "description": "Meddelanden vid kartstart. Se docs/admin-announcements.md.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "active", "text"],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Unikt nummer. Återanvänd inte."
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Bara true visas."
+          },
+          "text": { "type": "string", "description": "Markdown eller HTML." },
+          "showOnlyOnce": { "type": "boolean" },
+          "maps": {
+            "description": "Lista med kartnamn, eller \"all\". Utelämnad betyder alla.",
+            "anyOf": [
+              { "type": "array", "items": { "type": "string" } },
+              { "const": "all" }
+            ]
+          },
+          "timeout": {
+            "type": ["integer", "null"],
+            "description": "Millisekunder. null: ligger kvar tills den stängs."
+          },
+          "startTime": { "type": "string", "description": "T.ex. 2026-01-31." },
+          "stopTime": { "type": "string", "description": "T.ex. 2026-12-31." },
+          "type": {
+            "enum": ["default", "info", "warning", "success", "error"]
+          }
+        }
+      }
+    },
+    "loadErrorTitle": {
+      "type": "string",
+      "description": "Rubrik för övriga startfel."
+    },
+    "loadErrorMessage": {
+      "type": "string",
+      "description": "Text för övriga startfel."
+    },
+    "loadErrorReloadButtonText": {
+      "type": "string",
+      "description": "Knappen som återställer applikationen."
+    },
+    "loadErrorRetryButtonText": {
+      "type": "string",
+      "description": "Knappen \"Försök igen\"."
+    },
+    "loadErrorDefaultMapButtonText": {
+      "type": "string",
+      "description": "Knappen som öppnar standardkartan."
+    },
+    "loadErrorAccessDeniedTitle": {
+      "type": "string",
+      "description": "Rubrik vid 403."
+    },
+    "loadErrorAccessDeniedMessage": {
+      "type": "string",
+      "description": "Text vid 403."
+    },
+    "loadErrorNotFoundTitle": {
+      "type": "string",
+      "description": "Rubrik vid 404."
+    },
+    "loadErrorNotFoundMessage": {
+      "type": "string",
+      "description": "Text vid 404."
+    },
+    "loadErrorServiceUnavailableTitle": {
+      "type": "string",
+      "description": "Rubrik när backend inte svarar."
+    },
+    "loadErrorServiceUnavailableMessage": {
+      "type": "string",
+      "description": "Text när backend inte svarar."
+    },
+    "loadErrorInvalidMapFileTitle": {
+      "type": "string",
+      "description": "Rubrik när filen inte är en kartfil (422)."
+    },
+    "loadErrorInvalidMapFileMessage": {
+      "type": "string",
+      "description": "Text när filen inte är en kartfil (422)."
+    },
+    "loadErrorMalformedConfigTitle": {
+      "type": "string",
+      "description": "Rubrik när svaret inte kan tolkas."
+    },
+    "loadErrorMalformedConfigMessage": {
+      "type": "string",
+      "description": "Text när svaret inte kan tolkas."
+    }
+  }
+}

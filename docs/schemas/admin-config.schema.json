@@ -1,0 +1,597 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Hajk Admin config.json",
+  "description": "Admingränssnittets konfiguration. Se docs/admin-config-appconfig.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["router"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "_comment": {
+      "type": "string"
+    },
+    "layermanager": {
+      "type": "object",
+      "description": "Fliken Lager.",
+      "additionalProperties": false,
+      "required": [
+        "url_layers",
+        "url_layer_settings",
+        "url_wmtslayer_settings",
+        "url_arcgislayer_settings",
+        "url_vectorlayer_settings",
+        "url_xyzlayer_settings",
+        "url_pmtileslayer_settings",
+        "url_import",
+        "default_server_type"
+      ],
+      "properties": {
+        "_comment": {
+          "type": "string"
+        },
+        "url_layers": {
+          "type": "string",
+          "description": "Hämtar lagerförrådet (layers.json)."
+        },
+        "url_layer_settings": {
+          "type": "string",
+          "description": "Sparar och tar bort lager av flikens grundtyp (WMS, WFS eller WFS-T)."
+        },
+        "url_wmtslayer_settings": {
+          "type": "string",
+          "description": "Sparar WMTS-lager."
+        },
+        "url_arcgislayer_settings": {
+          "type": "string",
+          "description": "Sparar ArcGIS-lager."
+        },
+        "url_vectorlayer_settings": {
+          "type": "string",
+          "description": "Sparar vektorlager."
+        },
+        "url_xyzlayer_settings": {
+          "type": "string",
+          "description": "Sparar XYZ-lager."
+        },
+        "url_pmtileslayer_settings": {
+          "type": "string",
+          "description": "Sparar PMTiles-lager."
+        },
+        "url_import": {
+          "type": "string",
+          "description": "Bilduppladdning."
+        },
+        "default_server_type": {
+          "type": "string",
+          "description": "Förvald servertyp för nya WMS-lager."
+        },
+        "url_proxy": {
+          "type": "string",
+          "description": "Proxyadress som Admins anrop skickas genom. Normalt tom."
+        },
+        "url_map": {
+          "type": "string",
+          "description": "Läser och sparar en kartkonfiguration."
+        },
+        "url_map_list": {
+          "type": "string",
+          "description": "Listar kartkonfigurationerna."
+        },
+        "url_layer_settings_extended": {
+          "type": "string",
+          "description": "Läses inte av Admin."
+        },
+        "url_default_server": {
+          "type": "string",
+          "description": "Förifylld serveradress för nya lager. Får vara tom."
+        }
+      }
+    },
+    "searchsources": {
+      "type": "object",
+      "description": "Fliken Söklager.",
+      "additionalProperties": false,
+      "required": [
+        "url_layers",
+        "url_layer_settings",
+        "url_wmslayer_settings",
+        "url_map_list",
+        "url_map"
+      ],
+      "properties": {
+        "_comment": {
+          "type": "string"
+        },
+        "url_layers": {
+          "type": "string",
+          "description": "Hämtar lagerförrådet (layers.json)."
+        },
+        "url_layer_settings": {
+          "type": "string",
+          "description": "Sparar och tar bort lager av flikens grundtyp (WMS, WFS eller WFS-T)."
+        },
+        "url_wmslayer_settings": {
+          "type": "string",
+          "description": "Sparar WMS-lager."
+        },
+        "url_map_list": {
+          "type": "string",
+          "description": "Listar kartkonfigurationerna."
+        },
+        "url_map": {
+          "type": "string",
+          "description": "Läser och sparar en kartkonfiguration."
+        },
+        "url_proxy": {
+          "type": "string",
+          "description": "Proxyadress som Admins anrop skickas genom. Normalt tom."
+        },
+        "url_default_server": {
+          "type": "string",
+          "description": "Förifylld serveradress för nya lager. Får vara tom."
+        }
+      }
+    },
+    "search": {
+      "type": "object",
+      "description": "Äldre fliken Söktjänster. Ersatt av Söklager.",
+      "additionalProperties": false,
+      "required": ["url_layers", "url_layer_settings"],
+      "properties": {
+        "_comment": {
+          "type": "string"
+        },
+        "url_layers": {
+          "type": "string",
+          "description": "Hämtar lagerförrådet (layers.json)."
+        },
+        "url_layer_settings": {
+          "type": "string",
+          "description": "Sparar och tar bort lager av flikens grundtyp (WMS, WFS eller WFS-T)."
+        },
+        "url_proxy": {
+          "type": "string",
+          "description": "Proxyadress som Admins anrop skickas genom. Normalt tom."
+        },
+        "url_default_server": {
+          "type": "string",
+          "description": "Förifylld serveradress för nya lager. Får vara tom."
+        }
+      }
+    },
+    "edit": {
+      "type": "object",
+      "description": "Fliken Redigeringstjänster.",
+      "additionalProperties": false,
+      "required": ["url_layers", "url_layer_settings", "projections"],
+      "properties": {
+        "_comment": {
+          "type": "string"
+        },
+        "url_layers": {
+          "type": "string",
+          "description": "Hämtar lagerförrådet (layers.json)."
+        },
+        "url_layer_settings": {
+          "type": "string",
+          "description": "Sparar och tar bort lager av flikens grundtyp (WMS, WFS eller WFS-T)."
+        },
+        "projections": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Valbara koordinatsystem, t.ex. EPSG:3006."
+        },
+        "url_proxy": {
+          "type": "string",
+          "description": "Proxyadress som Admins anrop skickas genom. Normalt tom."
+        },
+        "url_default_server": {
+          "type": "string",
+          "description": "Förifylld serveradress för nya lager. Får vara tom."
+        }
+      }
+    },
+    "mapsettings": {
+      "type": "object",
+      "description": "Fliken Kartor, inklusive verktygsformulären och menyredigeraren.",
+      "additionalProperties": false,
+      "required": [
+        "url_map",
+        "url_map_create",
+        "url_map_duplicate",
+        "url_map_delete",
+        "url_map_list",
+        "url_layers",
+        "url_layermenu_settings",
+        "url_map_settings",
+        "url_tool_settings",
+        "url_base",
+        "url_client_ui",
+        "url_document_list",
+        "url_folder_list"
+      ],
+      "properties": {
+        "_comment": {
+          "type": "string"
+        },
+        "url_map": {
+          "type": "string",
+          "description": "Läser och sparar en kartkonfiguration."
+        },
+        "url_map_create": {
+          "type": "string",
+          "description": "Skapar en karta."
+        },
+        "url_map_duplicate": {
+          "type": "string",
+          "description": "Duplicerar en karta."
+        },
+        "url_map_delete": {
+          "type": "string",
+          "description": "Tar bort en karta."
+        },
+        "url_map_list": {
+          "type": "string",
+          "description": "Listar kartkonfigurationerna."
+        },
+        "url_layers": {
+          "type": "string",
+          "description": "Hämtar lagerförrådet (layers.json)."
+        },
+        "url_layermenu_settings": {
+          "type": "string",
+          "description": "Sparar lagermenyn."
+        },
+        "url_map_settings": {
+          "type": "string",
+          "description": "Sparar kartinställningar."
+        },
+        "url_tool_settings": {
+          "type": "string",
+          "description": "Sparar verktygsinställningar."
+        },
+        "url_base": {
+          "type": "string",
+          "description": "API:ets basadress. Används av FME-verktygets formulär."
+        },
+        "url_client_ui": {
+          "type": "string",
+          "description": "Klientens adress, för länken som öppnar kartan."
+        },
+        "url_document_list": {
+          "type": "string",
+          "description": "Listar dokument."
+        },
+        "url_folder_list": {
+          "type": "string",
+          "description": "Listar dokumentmappar."
+        },
+        "url_proxy": {
+          "type": "string",
+          "description": "Proxyadress som Admins anrop skickas genom. Normalt tom."
+        },
+        "authentication_active": {
+          "type": "boolean",
+          "description": "true: Admin hämtar AD-grupper via url_available_ad_groups."
+        },
+        "url_available_ad_groups": {
+          "type": "string",
+          "description": "Listar AD-grupper. Behövs bara när authentication_active är true."
+        },
+        "use_document_folders": {
+          "type": "boolean",
+          "description": "Visa dokumentmappar."
+        },
+        "hiddenTools": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[^A-Z]*$"
+          },
+          "description": "Verktyg (typnamn med gemener) som döljs i Admins lista. Se docs/admin-hidden-tools.md."
+        }
+      }
+    },
+    "menueditor": {
+      "type": "object",
+      "description": "Läses inte av Admin. Menyredigeraren använder mapsettings.",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "_comment": {
+          "type": "string"
+        },
+        "url_proxy": {
+          "type": "string",
+          "description": "Proxyadress som Admins anrop skickas genom. Normalt tom."
+        },
+        "url_map": {
+          "type": "string",
+          "description": "Läser och sparar en kartkonfiguration."
+        },
+        "url_map_list": {
+          "type": "string",
+          "description": "Listar kartkonfigurationerna."
+        },
+        "url_layers": {
+          "type": "string",
+          "description": "Hämtar lagerförrådet (layers.json)."
+        },
+        "url_tool_settings": {
+          "type": "string",
+          "description": "Sparar verktygsinställningar."
+        },
+        "url_folder_list": {
+          "type": "string",
+          "description": "Listar dokumentmappar."
+        },
+        "url_document_list": {
+          "type": "string",
+          "description": "Listar dokument."
+        }
+      }
+    },
+    "documenthandler": {
+      "type": "object",
+      "description": "Fliken Dokumenthanterare.",
+      "additionalProperties": false,
+      "required": [
+        "url_map",
+        "url_map_list",
+        "url_document_list",
+        "url_load",
+        "url_save",
+        "url_create",
+        "url_delete",
+        "list_images",
+        "list_videos",
+        "list_audios",
+        "url_create_folder",
+        "url_folder_list"
+      ],
+      "properties": {
+        "_comment": {
+          "type": "string"
+        },
+        "url_map": {
+          "type": "string",
+          "description": "Läser och sparar en kartkonfiguration."
+        },
+        "url_map_list": {
+          "type": "string",
+          "description": "Listar kartkonfigurationerna."
+        },
+        "url_document_list": {
+          "type": "string",
+          "description": "Listar dokument."
+        },
+        "url_load": {
+          "type": "string",
+          "description": "Öppnar ett dokument."
+        },
+        "url_save": {
+          "type": "string",
+          "description": "Sparar ett dokument."
+        },
+        "url_create": {
+          "type": "string",
+          "description": "Skapar ett dokument."
+        },
+        "url_delete": {
+          "type": "string",
+          "description": "Tar bort ett dokument."
+        },
+        "list_images": {
+          "type": "string",
+          "description": "Listar uppladdade bilder."
+        },
+        "list_videos": {
+          "type": "string",
+          "description": "Listar uppladdade filmer."
+        },
+        "list_audios": {
+          "type": "string",
+          "description": "Listar uppladdade ljudfiler."
+        },
+        "url_create_folder": {
+          "type": "string",
+          "description": "Skapar en dokumentmapp."
+        },
+        "url_folder_list": {
+          "type": "string",
+          "description": "Listar dokumentmappar."
+        },
+        "url_proxy": {
+          "type": "string",
+          "description": "Proxyadress som Admins anrop skickas genom. Normalt tom."
+        },
+        "url_layers": {
+          "type": "string",
+          "description": "Hämtar lagerförrådet (layers.json)."
+        },
+        "use_document_folders": {
+          "type": "boolean",
+          "description": "Visa dokumentmappar."
+        }
+      }
+    },
+    "hfetch": {
+      "type": "object",
+      "description": "Samma som i klientens appConfig.json.",
+      "required": ["defaultOptions"],
+      "properties": {
+        "defaultOptions": {
+          "type": "object"
+        },
+        "useOptionOverrides": {
+          "type": "boolean"
+        },
+        "optionOverrides": {
+          "type": "object"
+        }
+      }
+    },
+    "router": {
+      "type": "array",
+      "description": "Flikarna i Admin, i visningsordning.",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "title"],
+        "properties": {
+          "_comment": {
+            "type": "string"
+          },
+          "name": {
+            "enum": [
+              "layermanager",
+              "searchsources",
+              "search",
+              "edit",
+              "mapsettings",
+              "documenthandler",
+              "manual",
+              "info",
+              "release"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "description": "Flikens rubrik."
+          },
+          "default": {
+            "type": "boolean",
+            "description": "Fliken som öppnas först."
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": ["router"],
+        "properties": {
+          "router": {
+            "contains": {
+              "required": ["name"],
+              "properties": {
+                "name": {
+                  "const": "layermanager"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": ["layermanager"]
+      }
+    },
+    {
+      "if": {
+        "required": ["router"],
+        "properties": {
+          "router": {
+            "contains": {
+              "required": ["name"],
+              "properties": {
+                "name": {
+                  "const": "searchsources"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": ["searchsources"]
+      }
+    },
+    {
+      "if": {
+        "required": ["router"],
+        "properties": {
+          "router": {
+            "contains": {
+              "required": ["name"],
+              "properties": {
+                "name": {
+                  "const": "search"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": ["search"]
+      }
+    },
+    {
+      "if": {
+        "required": ["router"],
+        "properties": {
+          "router": {
+            "contains": {
+              "required": ["name"],
+              "properties": {
+                "name": {
+                  "const": "edit"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": ["edit"]
+      }
+    },
+    {
+      "if": {
+        "required": ["router"],
+        "properties": {
+          "router": {
+            "contains": {
+              "required": ["name"],
+              "properties": {
+                "name": {
+                  "const": "mapsettings"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": ["mapsettings"]
+      }
+    },
+    {
+      "if": {
+        "required": ["router"],
+        "properties": {
+          "router": {
+            "contains": {
+              "required": ["name"],
+              "properties": {
+                "name": {
+                  "const": "documenthandler"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": ["documenthandler"]
+      }
+    }
+  ]
+}

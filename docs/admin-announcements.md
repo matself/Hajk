@@ -2,7 +2,7 @@
 
 `announcements` är en lista med korta meddelanden som visas som en notis (en *snackbar*) i nedre hörnet när kartan laddas. Tänk "dagens meddelande" — driftinformation, en tillfällig varning, en hälsning.
 
-**Det finns inget formulär för det här i Admin.** Listan redigeras för hand i klientens `appConfig.json`, samma fil som innehåller `mapserviceBase` och `availableTools`. Filen hämtas vid körning, så i en driftsatt installation redigerar du `appConfig.json` i webbrotens katalog och laddar om sidan — ingen ombyggnad behövs.
+**Det finns inget formulär för det här i Admin.** Listan redigeras för hand i klientens `appConfig.json`, samma fil som innehåller `mapserviceBase` och `availableTools`. Filen hämtas vid körning, så i en driftsatt installation redigerar du `appConfig.json` i webbrotens katalog och laddar om sidan — ingen ombyggnad behövs. Filens övriga nycklar och JSON-syntaxen beskrivs i [admin-config-appconfig.md](admin-config-appconfig.md).
 
 Implementationen finns i `apps/client/src/components/Announcement/Announcement.jsx`.
 
@@ -56,10 +56,10 @@ Det får två praktiska följder:
 
 ## Standardposten i den här utgåvan
 
-`appConfig.json` levereras med en demopost från uppströms Hajk ("Hi, this is **Hajk**!"). Den är avstängd med `active: false` i den här utgåvan, men ligger kvar som ett fungerande exempel att utgå från.
+`appConfig.json` levereras med en exempelpost ("Välkommen till karttjänsten. Här visas driftinformation och nyheter."). Den är avstängd med `active: false`, men ligger kvar som ett fungerande exempel att utgå från.
 
 Vill du stänga av funktionen helt kan du också ta bort hela `announcements`-arrayen — komponenten monteras bara när arrayen finns och innehåller minst en post.
 
 ---
 
-*Detta dokument beskriver läget i koden per 2026-08-20.*
+*Detta dokument beskriver läget i koden per 2026-11-28.*

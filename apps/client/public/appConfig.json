@@ -29,7 +29,7 @@
     {
       "id": 1,
       "active": false,
-      "text": "Hi, this is **Hajk**! 😃 \n\nWe hope you enjoy it. 🚀💯",
+      "text": "**Välkommen till karttjänsten.**\n\nHär visas driftinformation och nyheter.",
       "showOnlyOnce": true,
       "maps": ["map_1", "simpleMapAndLayersConfig"],
       "timeout": 5000,

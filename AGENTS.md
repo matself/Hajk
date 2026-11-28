@@ -30,6 +30,8 @@ This is a monorepo with three independent apps — no root-level workspace tooli
 - `apps/backend/.env`: Backend environment config (copy from `.env.example`)
 - `apps/backend/App_Data/`: Map and layer configuration JSON files
 
+`appConfig.json` and `config.json` are documented in `docs/admin-config-appconfig.md`, with schemas in `docs/schemas/`. A change that adds or removes a key updates the document, the schema and both the standard and Docker variants.
+
 ## Development Workflow
 
 ### Setup Flow
