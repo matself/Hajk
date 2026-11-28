@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Docs: Reference for the two hand-written configuration files, the client's `appConfig.json` and Admin's `config.json` (`docs/admin-config-appconfig.md`, also in the Admin manual), with JSON Schemas in `docs/schemas/` that VS Code applies to them and to their Docker variants through `.vscode/settings.json`. The keys were previously only discoverable by reading the code.
 
+- Docs: Reference for the layer store `App_Data/layers.json` (`docs/admin-config-layers.md`) with a JSON Schema (`docs/schemas/layers.schema.json`) for all eight layer types, for troubleshooting and the occasional hand edit.
+
+- Core: `scripts/validate-config.mjs` checks `appConfig.json`, Admin's `config.json` and `layers.json` against those schemas from a terminal, with line numbers and duplicate layer ids. It needs only Node, so it can be copied to a server together with the schemas, and it never prints values from the file, which may be credentials.
+
 ### Changed
 
 - Client + Admin: The Docker configuration files are back in step with the standard ones. `appConfig.docker.json` gets the same `availableTools` (adds AddressSearch, MailForm, Mapillary, OsmSearch and PlanChecker; drops Buffer, Edit, FmeServer, PropertyChecker, Sketch and TimeSlider, which this edition hides). Admin's `config.docker.json` gets the `searchsources` section and the Söklager tab in place of Söktjänster, `hiddenTools`, `url_client_ui`, `use_document_folders` and `url_folder_list`. Not tested in a Docker build.

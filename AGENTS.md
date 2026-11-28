@@ -32,6 +32,10 @@ This is a monorepo with three independent apps — no root-level workspace tooli
 
 `appConfig.json` and `config.json` are documented in `docs/admin-config-appconfig.md`, with schemas in `docs/schemas/`. A change that adds or removes a key updates the document, the schema and both the standard and Docker variants.
 
+`App_Data/layers.json` is documented in `docs/admin-config-layers.md`, with a schema in `docs/schemas/layers.schema.json`. A change to what is stored per layer updates both.
+
+`node scripts/validate-config.mjs <file>` checks these files against the schemas. It implements only the schema keywords in use and refuses unknown ones; extend it when a schema needs another.
+
 ## Development Workflow
 
 ### Setup Flow

@@ -23,20 +23,27 @@ Båda hämtas när sidan laddas. I en driftsatt installation räcker det att spa
 
 Ett enda syntaxfel gör att hela filen inte kan läsas.
 
-## Kontroll i editorn
+## Kontrollera en fil
 
-JSON-scheman för båda filerna finns i `docs/schemas/`. Öppnar du repot i VS Code kopplas de automatiskt (`.vscode/settings.json`): du får förslag på nycklar, förklaringar när du pekar på dem och markering av stavfel, fel typ och saknade nycklar.
+Skriptet `scripts/validate-config.mjs` kontrollerar `appConfig.json`, Admins `config.json` och [layers.json](admin-config-layers.md). Det känner igen filtypen på innehållet och körs på samma sätt i Windows och Linux:
 
-För en kopia utanför repot, till exempel från en server, kan du tillfälligt lägga en `$schema`-rad överst i filen. Anpassa sökvägen:
-
-```json
-{
-  "$schema": "file:///C:/GITHUB/Hajk/docs/schemas/appconfig.schema.json",
-  "mapserviceBase": "/api/v2"
-}
+```bash
+node scripts/validate-config.mjs apps/client/public/appConfig.json
 ```
 
-För Admins fil heter schemat `admin-config.schema.json`. Schemat kontrollerar uppbyggnaden, inte att adresser och kartor faktiskt finns.
+Det krävs Node 18 eller senare, inget annat. Flera filer kan anges efter varandra. För varje fel skrivs radnummer och nyckel:
+
+```
+  FEL  rad 4: availableTools[2]: otillåtet värde (skiftlägeskänsligt). Tillåtna: …
+```
+
+Skriptet skriver aldrig ut värden ur filen, bara nycklar, radnummer och lager-id, så utskriften innehåller inga lösenord. Klistra däremot inte in filerna i en validator på webben.
+
+På en server utan källkoden: kopiera `validate-config.mjs` och lägg katalogen `docs/schemas` bredvid den under namnet `schemas`.
+
+Kontrollen gäller uppbyggnaden, inte att adresser och kartor faktiskt finns.
+
+**Editor med stöd för JSON-scheman** (valfritt): schemana i `docs/schemas/` kan också ge förslag och markeringar medan du skriver. I VS Code kopplas de automatiskt för filerna i repot.
 
 ## appConfig.json (klienten)
 

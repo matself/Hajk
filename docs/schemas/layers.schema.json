@@ -1,0 +1,1073 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Hajk layers.json",
+  "description": "Lagerregistret, gemensamt för alla kartor. Se docs/admin-config-layers.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "wmslayers",
+    "wmtslayers",
+    "wfslayers",
+    "wfstlayers",
+    "vectorlayers",
+    "arcgislayers"
+  ],
+  "properties": {
+    "wmslayers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/wmsLayer"
+      },
+      "description": "WMS-lager."
+    },
+    "wmtslayers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/wmtsLayer"
+      },
+      "description": "WMTS-lager."
+    },
+    "xyzlayers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/xyzLayer"
+      },
+      "description": "XYZ-plattor."
+    },
+    "pmtileslayers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/xyzLayer"
+      },
+      "description": "PMTiles-filer."
+    },
+    "wfslayers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/wfsLayer"
+      },
+      "description": "Söklager (WFS)."
+    },
+    "wfstlayers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/wfstLayer"
+      },
+      "description": "Redigeringslager (WFS-T)."
+    },
+    "vectorlayers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/vectorLayer"
+      },
+      "description": "Vektorlager."
+    },
+    "arcgislayers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/arcgisLayer"
+      },
+      "description": "ArcGIS-lager."
+    }
+  },
+  "definitions": {
+    "auth": {
+      "type": "object",
+      "description": "Inloggning som backendens proxy använder. Skickas aldrig till webbläsaren.",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": ["basic", "bearer"],
+          "description": "Utelämnad = \"basic\"."
+        },
+        "username": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        }
+      },
+      "if": {
+        "required": ["type"],
+        "properties": {
+          "type": {
+            "const": "bearer"
+          }
+        }
+      },
+      "then": {
+        "required": ["token"]
+      },
+      "else": {
+        "required": ["username"]
+      }
+    },
+    "wmsSublayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Underlagrets namn i WMS-tjänsten, samma som i layers."
+        },
+        "caption": {
+          "type": "string"
+        },
+        "legend": {
+          "type": "string"
+        },
+        "legendIcon": {
+          "type": "string"
+        },
+        "infobox": {
+          "type": "string",
+          "description": "Mall för informationsrutan."
+        },
+        "style": {
+          "type": "string",
+          "description": "WMS-stil. Tom = tjänstens standard."
+        },
+        "styles": {
+          "type": ["array", "null"],
+          "description": "Stillista från tjänsten (cache)."
+        },
+        "queryable": {
+          "type": "boolean",
+          "description": "Går att klicka på för information."
+        },
+        "infoclickIcon": {
+          "type": "string"
+        },
+        "hasLabelStyle": {
+          "type": "boolean",
+          "description": "Tjänsten har en stil som heter <lager>_labels."
+        },
+        "searchUrl": {
+          "type": "string",
+          "description": "WFS-adress för sökning. Tom = lagrets url."
+        },
+        "searchPropertyName": {
+          "type": "string",
+          "description": "Sökfält, kommaseparerade."
+        },
+        "searchDisplayName": {
+          "type": "string",
+          "description": "Visningsfält, kommaseparerade."
+        },
+        "secondaryLabelFields": {
+          "type": "string",
+          "description": "Kommaseparerade."
+        },
+        "searchShortDisplayName": {
+          "type": "string",
+          "description": "Kommaseparerade."
+        },
+        "searchGeometryField": {
+          "type": "string",
+          "description": "Standard \"geom\"."
+        },
+        "searchOutputFormat": {
+          "type": "string",
+          "description": "Standard \"GML3\"."
+        },
+        "searchWfsVersion": {
+          "type": "string",
+          "description": "WFS-version för sökningen. Standard \"1.1.0\"."
+        },
+        "searchFeatureNS": {
+          "type": "string",
+          "description": "XML-namnrymd för prefixet i lagernamnet."
+        }
+      }
+    },
+    "wmsLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "url", "layers"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unikt id. Kartfilerna pekar på lagret med det. Ändra aldrig för hand."
+        },
+        "type": {
+          "type": "string",
+          "description": "Sparas inte av Admin. Klienten sätter värdet själv vid start."
+        },
+        "caption": {
+          "type": "string",
+          "description": "Namnet som visas i lagerlistan."
+        },
+        "date": {
+          "type": "string",
+          "description": "Senast sparad, millisekunder sedan 1970 som text."
+        },
+        "auth": {
+          "$ref": "#/definitions/auth"
+        },
+        "internalLayerName": {
+          "type": "string",
+          "description": "Namn som bara syns i Admin."
+        },
+        "url": {
+          "type": "string",
+          "description": "WMS-tjänstens adress."
+        },
+        "customGetMapUrl": {
+          "type": "string",
+          "description": "Annan adress för kartbilderna (t.ex. cache)."
+        },
+        "owner": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        },
+        "legend": {
+          "type": "string"
+        },
+        "legendIcon": {
+          "type": "string"
+        },
+        "projection": {
+          "type": ["string", "null"],
+          "description": "t.ex. \"EPSG:3006\"."
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Underlagrens namn i tjänsten."
+        },
+        "layersInfo": {
+          "type": ["array", "null"],
+          "description": "En post per underlager."
+        },
+        "searchFields": {
+          "type": ["string", "array", "null"],
+          "description": "Äldre sökinställning."
+        },
+        "displayFields": {
+          "type": ["string", "array", "null"],
+          "description": "Äldre sökinställning."
+        },
+        "visibleAtStart": {
+          "type": "boolean"
+        },
+        "tiled": {
+          "type": "boolean"
+        },
+        "singleTile": {
+          "type": "boolean"
+        },
+        "showAttributeTableButton": {
+          "type": "boolean"
+        },
+        "opacity": {
+          "type": "number",
+          "description": "0–1."
+        },
+        "minZoom": {
+          "type": "number",
+          "description": "Lagret visas från denna zoomnivå. -1 = ingen gräns."
+        },
+        "maxZoom": {
+          "type": "number",
+          "description": "Lagret visas till denna zoomnivå. -1 = ingen gräns."
+        },
+        "minMaxZoomAlertOnToggleOnly": {
+          "type": "boolean"
+        },
+        "hidpi": {
+          "type": "boolean"
+        },
+        "useCustomDpiList": {
+          "type": "boolean"
+        },
+        "customDpiList": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "customRatio": {
+          "type": ["number", "string"]
+        },
+        "imageFormat": {
+          "type": "string",
+          "description": "Standard \"image/png\"."
+        },
+        "serverType": {
+          "enum": [
+            "",
+            "geoserver",
+            "mapserver",
+            "qgis",
+            "geowebcache-standalone",
+            "arcgis"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "description": "WMS-version, t.ex. \"1.1.1\" eller \"1.3.0\"."
+        },
+        "attribution": {
+          "type": "string"
+        },
+        "searchUrl": {
+          "type": "string"
+        },
+        "searchPropertyName": {
+          "type": "string"
+        },
+        "searchDisplayName": {
+          "type": "string"
+        },
+        "secondaryLabelFields": {
+          "type": "string"
+        },
+        "searchShortDisplayName": {
+          "type": "string"
+        },
+        "searchOutputFormat": {
+          "type": "string"
+        },
+        "searchGeometryField": {
+          "type": "string"
+        },
+        "infoVisible": {
+          "type": "boolean",
+          "description": "Visa informationsknappen för lagret."
+        },
+        "infoTitle": {
+          "type": "string"
+        },
+        "infoText": {
+          "type": "string"
+        },
+        "infoUrl": {
+          "type": "string"
+        },
+        "infoUrlText": {
+          "type": "string"
+        },
+        "infoOpenDataLink": {
+          "type": "string"
+        },
+        "infoOwner": {
+          "type": "string"
+        },
+        "timeSliderVisible": {
+          "type": "boolean"
+        },
+        "timeSliderStart": {
+          "type": "string"
+        },
+        "timeSliderEnd": {
+          "type": "string"
+        },
+        "infoFormat": {
+          "type": "string",
+          "description": "Format för klickinformation (GetFeatureInfo)."
+        },
+        "infoClickSortProperty": {
+          "type": "string"
+        },
+        "infoClickSortDesc": {
+          "type": "boolean"
+        },
+        "infoClickSortType": {
+          "enum": ["", "string", "number"]
+        },
+        "rotateMap": {
+          "enum": ["", "n", "e", "s", "w"],
+          "description": "Väderstreck uppåt."
+        },
+        "defaultCqlFilter": {
+          "type": "string"
+        },
+        "hideExpandArrow": {
+          "type": "boolean"
+        },
+        "zIndex": {
+          "type": ["number", "string", "null"]
+        }
+      }
+    },
+    "wmtsLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "url", "layer", "matrixSet"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unikt id. Kartfilerna pekar på lagret med det. Ändra aldrig för hand."
+        },
+        "type": {
+          "type": "string",
+          "description": "Sparas inte av Admin. Klienten sätter värdet själv vid start."
+        },
+        "caption": {
+          "type": "string",
+          "description": "Namnet som visas i lagerlistan."
+        },
+        "date": {
+          "type": "string",
+          "description": "Senast sparad, millisekunder sedan 1970 som text."
+        },
+        "auth": {
+          "$ref": "#/definitions/auth"
+        },
+        "url": {
+          "type": "string",
+          "description": "Adress, för REST med mallvärden som {TileMatrix}."
+        },
+        "capabilitiesUrl": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        },
+        "legend": {
+          "type": "string"
+        },
+        "legendIcon": {
+          "type": "string"
+        },
+        "layer": {
+          "type": "string",
+          "description": "Lagrets namn i tjänsten."
+        },
+        "matrixSet": {
+          "type": "string"
+        },
+        "style": {
+          "type": "string"
+        },
+        "requestEncoding": {
+          "enum": ["REST", "KVP"]
+        },
+        "imageFormat": {
+          "type": "string"
+        },
+        "projection": {
+          "type": "string"
+        },
+        "origins": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": ["string", "number"]
+            }
+          },
+          "description": "Ett [x, y]-par per zoomnivå, eller ett enda par."
+        },
+        "origin": {
+          "type": ["array", "string"],
+          "description": "Äldre form av origins."
+        },
+        "resolutions": {
+          "type": "array",
+          "items": {
+            "type": ["string", "number"]
+          }
+        },
+        "matrixIds": {
+          "type": "array",
+          "items": {
+            "type": ["string", "number"]
+          }
+        },
+        "sizes": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "tileSize": {
+          "type": ["number", "array"]
+        },
+        "crossOrigin": {
+          "type": "string",
+          "description": "Läses inte av klienten; kartans inställning gäller."
+        },
+        "attribution": {
+          "type": "string"
+        },
+        "infoVisible": {
+          "type": "boolean",
+          "description": "Visa informationsknappen för lagret."
+        },
+        "infoTitle": {
+          "type": "string"
+        },
+        "infoText": {
+          "type": "string"
+        },
+        "infoUrl": {
+          "type": "string"
+        },
+        "infoUrlText": {
+          "type": "string"
+        },
+        "infoOpenDataLink": {
+          "type": "string"
+        },
+        "infoOwner": {
+          "type": "string"
+        },
+        "timeSliderVisible": {
+          "type": "boolean"
+        },
+        "timeSliderStart": {
+          "type": "string"
+        },
+        "timeSliderEnd": {
+          "type": "string"
+        },
+        "minZoom": {
+          "type": "number",
+          "description": "Lagret visas från denna zoomnivå. -1 = ingen gräns."
+        },
+        "maxZoom": {
+          "type": "number",
+          "description": "Lagret visas till denna zoomnivå. -1 = ingen gräns."
+        }
+      }
+    },
+    "xyzLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "url"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unikt id. Kartfilerna pekar på lagret med det. Ändra aldrig för hand."
+        },
+        "type": {
+          "type": "string",
+          "description": "Sparas inte av Admin. Klienten sätter värdet själv vid start."
+        },
+        "caption": {
+          "type": "string",
+          "description": "Namnet som visas i lagerlistan."
+        },
+        "date": {
+          "type": "string",
+          "description": "Senast sparad, millisekunder sedan 1970 som text."
+        },
+        "internalLayerName": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "attribution": {
+          "type": "string"
+        },
+        "opacity": {
+          "type": "number",
+          "description": "0–1."
+        },
+        "minZoom": {
+          "type": "number",
+          "description": "Lagret visas från denna zoomnivå. -1 = ingen gräns."
+        },
+        "maxZoom": {
+          "type": "number",
+          "description": "Lagret visas till denna zoomnivå. -1 = ingen gräns."
+        },
+        "infoVisible": {
+          "type": "boolean",
+          "description": "Visa informationsknappen för lagret."
+        },
+        "infoTitle": {
+          "type": "string"
+        },
+        "infoText": {
+          "type": "string"
+        },
+        "infoUrl": {
+          "type": "string"
+        },
+        "infoUrlText": {
+          "type": "string"
+        },
+        "infoOpenDataLink": {
+          "type": "string"
+        },
+        "infoOwner": {
+          "type": "string"
+        }
+      }
+    },
+    "wfsLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "url", "layers"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unikt id. Kartfilerna pekar på lagret med det. Ändra aldrig för hand."
+        },
+        "type": {
+          "type": "string",
+          "description": "Sparas inte av Admin. Klienten sätter värdet själv vid start."
+        },
+        "caption": {
+          "type": "string",
+          "description": "Namnet som visas i lagerlistan."
+        },
+        "date": {
+          "type": "string",
+          "description": "Senast sparad, millisekunder sedan 1970 som text."
+        },
+        "pid": {
+          "type": "string",
+          "description": "Id för ett kopplat WMS-lager."
+        },
+        "internalLayerName": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "description": "WFS-tjänstens adress."
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Lagernamn (typename) i tjänsten."
+        },
+        "searchFields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Fält som söks."
+        },
+        "displayFields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Fält som visas i träfflistan."
+        },
+        "secondaryLabelFields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "shortDisplayFields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "geometryField": {
+          "type": "string"
+        },
+        "outputFormat": {
+          "type": "string",
+          "description": "t.ex. \"GML3\" eller \"application/json\"."
+        },
+        "serverType": {
+          "type": "string"
+        },
+        "wfsVersion": {
+          "type": "string",
+          "description": "WFS-version för sökningen. Standard \"1.1.0\"."
+        },
+        "featureNS": {
+          "type": "string",
+          "description": "XML-namnrymd för prefixet i lagernamnet."
+        },
+        "infobox": {
+          "type": "string"
+        },
+        "infoclickIcon": {
+          "type": "string"
+        },
+        "aliasDict": {
+          "type": "string",
+          "description": "JSON-objekt som text: fältnamn till rubrik."
+        }
+      }
+    },
+    "wfstField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "index": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        },
+        "alias": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "dataType": {
+          "type": "string"
+        },
+        "textType": {
+          "type": ["string", "null"]
+        },
+        "values": {
+          "type": ["array", "null"]
+        },
+        "hidden": {
+          "type": ["boolean", "null"]
+        },
+        "defaultValue": {}
+      }
+    },
+    "wfstLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "url", "layers"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unikt id. Kartfilerna pekar på lagret med det. Ändra aldrig för hand."
+        },
+        "type": {
+          "type": "string",
+          "description": "Sparas inte av Admin. Klienten sätter värdet själv vid start."
+        },
+        "caption": {
+          "type": "string",
+          "description": "Namnet som visas i lagerlistan."
+        },
+        "date": {
+          "type": "string",
+          "description": "Senast sparad, millisekunder sedan 1970 som text."
+        },
+        "internalLayerName": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "description": "WFS-T-tjänstens adress."
+        },
+        "uri": {
+          "type": "string",
+          "description": "Namnrymdens URI."
+        },
+        "layers": {
+          "type": ["array", "string"]
+        },
+        "projection": {
+          "type": "string"
+        },
+        "geometryField": {
+          "type": "string"
+        },
+        "editableFields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/wfstField"
+          }
+        },
+        "nonEditableFields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/wfstField"
+          }
+        },
+        "editPoint": {
+          "type": "boolean"
+        },
+        "editMultiPoint": {
+          "type": "boolean"
+        },
+        "editPolygon": {
+          "type": "boolean"
+        },
+        "editMultiPolygon": {
+          "type": "boolean"
+        },
+        "editLine": {
+          "type": "boolean"
+        },
+        "editMultiLine": {
+          "type": "boolean"
+        }
+      }
+    },
+    "vectorLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "url"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unikt id. Kartfilerna pekar på lagret med det. Ändra aldrig för hand."
+        },
+        "type": {
+          "type": "string",
+          "description": "Sparas inte av Admin. Klienten sätter värdet själv vid start."
+        },
+        "caption": {
+          "type": "string",
+          "description": "Namnet som visas i lagerlistan."
+        },
+        "date": {
+          "type": "string",
+          "description": "Senast sparad, millisekunder sedan 1970 som text."
+        },
+        "internalLayerName": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        },
+        "attribution": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "dataFormat": {
+          "enum": ["WFS", "GeoJSON"]
+        },
+        "layer": {
+          "type": "string",
+          "description": "Lagernamn (typename) i tjänsten."
+        },
+        "version": {
+          "type": "string",
+          "description": "WFS-version."
+        },
+        "projection": {
+          "type": "string"
+        },
+        "filterAttribute": {
+          "type": "string"
+        },
+        "filterComparer": {
+          "type": "string"
+        },
+        "filterValue": {
+          "type": "string"
+        },
+        "filterable": {
+          "type": "boolean"
+        },
+        "queryable": {
+          "type": "boolean"
+        },
+        "hideExpandArrow": {
+          "type": "boolean"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "infoclickIcon": {
+          "type": "string"
+        },
+        "infobox": {
+          "type": "string"
+        },
+        "displayFields": {
+          "type": ["string", "array"]
+        },
+        "shortDisplayFields": {
+          "type": ["string", "array"]
+        },
+        "secondaryLabelFields": {
+          "type": ["string", "array"]
+        },
+        "legend": {
+          "type": "string"
+        },
+        "legendIcon": {
+          "type": "string"
+        },
+        "opacity": {
+          "type": "number"
+        },
+        "minZoom": {
+          "type": "number",
+          "description": "Lagret visas från denna zoomnivå. -1 = ingen gräns."
+        },
+        "maxZoom": {
+          "type": "number",
+          "description": "Lagret visas till denna zoomnivå. -1 = ingen gräns."
+        },
+        "pointSize": {
+          "type": ["number", "string"]
+        },
+        "lineStyle": {
+          "type": "string"
+        },
+        "lineColor": {
+          "type": "string"
+        },
+        "lineWidth": {
+          "type": ["number", "string"]
+        },
+        "fillColor": {
+          "type": "string"
+        },
+        "sldStyle": {
+          "type": "string"
+        },
+        "sldText": {
+          "type": "string"
+        },
+        "sldUrl": {
+          "type": "string"
+        },
+        "symbolXOffset": {
+          "type": ["number", "string"]
+        },
+        "symbolYOffset": {
+          "type": ["number", "string"]
+        },
+        "infoVisible": {
+          "type": "boolean",
+          "description": "Visa informationsknappen för lagret."
+        },
+        "infoTitle": {
+          "type": "string"
+        },
+        "infoText": {
+          "type": "string"
+        },
+        "infoUrl": {
+          "type": "string"
+        },
+        "infoUrlText": {
+          "type": "string"
+        },
+        "infoOpenDataLink": {
+          "type": "string"
+        },
+        "infoOwner": {
+          "type": "string"
+        },
+        "timeSliderVisible": {
+          "type": "boolean"
+        },
+        "timeSliderStart": {
+          "type": "string"
+        },
+        "timeSliderEnd": {
+          "type": "string"
+        }
+      }
+    },
+    "arcgisLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "url"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unikt id. Kartfilerna pekar på lagret med det. Ändra aldrig för hand."
+        },
+        "type": {
+          "type": "string",
+          "description": "Sparas inte av Admin. Klienten sätter värdet själv vid start."
+        },
+        "caption": {
+          "type": "string",
+          "description": "Namnet som visas i lagerlistan."
+        },
+        "date": {
+          "type": "string",
+          "description": "Senast sparad, millisekunder sedan 1970 som text."
+        },
+        "internalLayerName": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        },
+        "legend": {
+          "type": ["string", "array"]
+        },
+        "projection": {
+          "type": "string"
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "extent": {
+          "type": "array",
+          "items": {
+            "type": ["string", "number"]
+          }
+        },
+        "opacity": {
+          "type": ["number", "string"]
+        },
+        "queryable": {
+          "type": "boolean"
+        },
+        "singleTile": {
+          "type": "boolean"
+        },
+        "infobox": {
+          "type": "string"
+        },
+        "attribution": {
+          "type": "string"
+        },
+        "infoVisible": {
+          "type": "boolean",
+          "description": "Visa informationsknappen för lagret."
+        },
+        "infoTitle": {
+          "type": "string"
+        },
+        "infoText": {
+          "type": "string"
+        },
+        "infoUrl": {
+          "type": "string"
+        },
+        "infoUrlText": {
+          "type": "string"
+        },
+        "infoOpenDataLink": {
+          "type": "string"
+        },
+        "infoOwner": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

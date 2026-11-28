@@ -21,6 +21,10 @@
         "/apps/admin/public/config.docker.json"
       ],
       "url": "./docs/schemas/admin-config.schema.json"
+    },
+    {
+      "fileMatch": ["**/App_Data/layers.json"],
+      "url": "./docs/schemas/layers.schema.json"
     }
   ],
   "eslint.useFlatConfig": true,
