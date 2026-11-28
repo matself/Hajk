@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Client: The loading screen now shows a rotating grayscale globe (`globe2.svg`) instead of the flat spinning wireframe. A colour variant (`globe1.svg`) is also included. The CSS rotation on `.compass` is removed since the SVGs animate themselves.
 - Client + Admin: The Docker configuration files are back in step with the standard ones. `appConfig.docker.json` gets the same `availableTools` (adds AddressSearch, MailForm, Mapillary, OsmSearch and PlanChecker; drops Buffer, Edit, FmeServer, PropertyChecker, Sketch and TimeSlider, which this edition hides). Admin's `config.docker.json` gets the `searchsources` section and the Söklager tab in place of Söktjänster, `hiddenTools`, `url_client_ui`, `use_document_folders` and `url_folder_list`. Not tested in a Docker build.
 
 - Client: The example announcement in `appConfig.json` is now a plain Swedish text instead of upstream's English greeting with emoji. Still inactive.
