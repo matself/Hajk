@@ -25,6 +25,10 @@
     {
       "fileMatch": ["**/App_Data/layers.json"],
       "url": "./docs/schemas/layers.schema.json"
+    },
+    {
+      "fileMatch": ["**/App_Data/*.json", "!**/App_Data/layers.json"],
+      "url": "./docs/schemas/map.schema.json"
     }
   ],
   "eslint.useFlatConfig": true,

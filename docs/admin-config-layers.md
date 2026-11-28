@@ -1,6 +1,6 @@
 # Lagerregistret layers.json
 
-`App_Data/layers.json` är registret över alla lager i installationen. Alla kartor delar det: en kartfil innehåller inga lagerdefinitioner, bara lagrens `id`. Filen redigeras normalt i Admin. Den här sidan är till för felsökning och för de få tillfällen då filen måste rättas för hand.
+`App_Data/layers.json` är registret över alla lager i installationen. Alla kartor delar det: en [kartfil](admin-config-map.md) innehåller inga lagerdefinitioner, bara lagrens `id`. Filen redigeras normalt i Admin. Den här sidan är till för felsökning och för de få tillfällen då filen måste rättas för hand.
 
 ## Innan du redigerar för hand
 
@@ -197,7 +197,7 @@ node scripts/validate-config.mjs apps/backend/App_Data/layers.json
 
 Det hittar syntaxfel, stavfel i nycklar, fel typ, saknade nycklar och dubbla id, och anger rad och lager. Inga värden ur filen skrivs ut. Hur skriptet används på en server utan källkoden står i [admin-config-appconfig.md](admin-config-appconfig.md).
 
-Det upptäcker inte id som en karta pekar på men som saknas här, eller tjänster som inte svarar. En okänd nyckel kan vara ett stavfel, eller en rest från en äldre version av Hajk.
+Id som en karta pekar på men som saknas här hittas när du i stället kontrollerar [kartfilen](admin-config-map.md). Tjänster som inte svarar upptäcks inte. En okänd nyckel kan vara ett stavfel, eller en rest från en äldre version av Hajk.
 
 **Lägg inte en `$schema`-rad i `layers.json`.** Backend räknar med att varje nyckel på översta nivån är en lista med lager. Editorer med schemastöd får kopplingen i stället via sina inställningar, i VS Code redan förberedd i repot.
 

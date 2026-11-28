@@ -25,7 +25,7 @@ Ett enda syntaxfel gör att hela filen inte kan läsas.
 
 ## Kontrollera en fil
 
-Skriptet `scripts/validate-config.mjs` kontrollerar `appConfig.json`, Admins `config.json` och [layers.json](admin-config-layers.md). Det känner igen filtypen på innehållet och körs på samma sätt i Windows och Linux:
+Skriptet `scripts/validate-config.mjs` kontrollerar `appConfig.json`, Admins `config.json`, [layers.json](admin-config-layers.md) och [kartfilerna](admin-config-map.md). Det känner igen filtypen på innehållet och körs på samma sätt i Windows och Linux:
 
 ```bash
 node scripts/validate-config.mjs apps/client/public/appConfig.json
@@ -37,7 +37,7 @@ Det krävs Node 18 eller senare, inget annat. Flera filer kan anges efter varand
   FEL  rad 4: availableTools[2]: otillåtet värde (skiftlägeskänsligt). Tillåtna: …
 ```
 
-Skriptet skriver aldrig ut värden ur filen, bara nycklar, radnummer och lager-id, så utskriften innehåller inga lösenord. Klistra däremot inte in filerna i en validator på webben.
+Skriptet skriver aldrig ut värden ur filen, bara nycklar, radnummer, lager-id och verktygstyper, så utskriften innehåller inga lösenord. Klistra däremot inte in filerna i en validator på webben.
 
 På en server utan källkoden: kopiera `validate-config.mjs` och lägg katalogen `docs/schemas` bredvid den under namnet `schemas`.
 

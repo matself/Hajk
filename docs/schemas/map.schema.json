@@ -1,0 +1,405 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Hajk map configuration (App_Data/<map>.json)",
+  "description": "En kartfil. Se docs/admin-config-map.md.",
+  "type": "object",
+  "required": ["projections", "tools", "map"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": {
+      "description": "Skrivs över av backend vid varje anrop.",
+      "type": ["number", "string"]
+    },
+    "analytics": {
+      "description": "Besöksstatistik. Saknas nyckeln tas värdena från backendens .env.",
+      "type": "object"
+    },
+    "projections": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/projection" }
+    },
+    "tools": {
+      "type": "array",
+      "contains": {
+        "type": "object",
+        "required": ["type"],
+        "properties": { "type": { "const": "layerswitcher" } }
+      },
+      "items": { "$ref": "#/definitions/tool" }
+    },
+    "map": { "$ref": "#/definitions/map" }
+  },
+  "definitions": {
+    "coordinate": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "type": "number" }
+    },
+    "stringList": { "type": "array", "items": { "type": "string" } },
+    "projection": {
+      "type": "object",
+      "required": ["code", "definition"],
+      "additionalProperties": false,
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "definition": {
+          "description": "Proj4-definition.",
+          "type": "string",
+          "minLength": 1
+        },
+        "extent": { "type": "array", "items": { "type": "number" } },
+        "units": { "type": ["string", "null"] }
+      }
+    },
+    "map": {
+      "type": "object",
+      "required": [
+        "target",
+        "center",
+        "projection",
+        "zoom",
+        "resolutions",
+        "extent",
+        "colors"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "target": { "type": "string", "minLength": 1 },
+        "title": { "type": "string" },
+        "projection": { "type": "string", "minLength": 1 },
+        "center": { "$ref": "#/definitions/coordinate" },
+        "origin": { "$ref": "#/definitions/coordinate" },
+        "extent": {
+          "description": "Fyra tal, eller en tom lista för obegränsat.",
+          "type": "array",
+          "items": { "type": "number" }
+        },
+        "zoom": { "type": "number" },
+        "minZoom": { "type": "number" },
+        "maxZoom": { "type": "number" },
+        "resolutions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "number" }
+        },
+        "extraPrintResolutions": {
+          "type": ["array", "string"],
+          "items": { "type": "number" }
+        },
+        "constrainOnlyCenter": { "type": "boolean" },
+        "constrainResolution": { "type": "boolean" },
+        "constrainResolutionMobile": { "type": "boolean" },
+        "crossOrigin": { "type": "string" },
+        "geoserverLegendOptions": { "type": "string" },
+        "colors": {
+          "type": "object",
+          "required": ["primaryColor", "secondaryColor"],
+          "additionalProperties": false,
+          "properties": {
+            "primaryColor": { "type": "string" },
+            "secondaryColor": { "type": "string" },
+            "preferredColorScheme": { "type": "string" }
+          }
+        },
+        "logo": { "type": "string" },
+        "logoLight": { "type": "string" },
+        "logoDark": { "type": "string" },
+        "logoAltText": { "type": "string" },
+        "linkInDrawer": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": { "type": "string" },
+            "href": { "type": "string" },
+            "newWindow": { "type": "boolean" }
+          }
+        },
+        "mapselector": { "type": "boolean" },
+        "mapSelectorStyle": { "type": "string" },
+        "mapcleaner": { "type": "boolean" },
+        "mapresetter": { "type": "boolean" },
+        "showThemeToggler": { "type": "boolean" },
+        "showWeatherControl": { "type": "boolean" },
+        "showUserAvatar": { "type": "boolean" },
+        "showRecentlyUsedPlugins": { "type": "boolean" },
+        "drawerVisible": { "type": "boolean" },
+        "drawerVisibleMobile": { "type": "boolean" },
+        "drawerPermanent": { "type": "boolean" },
+        "drawerStatic": { "type": "boolean" },
+        "drawerTitle": { "type": "string" },
+        "drawerButtonTitle": { "type": "string" },
+        "drawerButtonIcon": { "type": "string" },
+        "activeDrawerOnStart": { "type": "string" },
+        "introductionEnabled": { "type": "boolean" },
+        "introductionShowControlButton": { "type": "boolean" },
+        "introductionSteps": { "type": ["array", "string"] },
+        "showCookieNotice": { "type": "boolean" },
+        "showCookieNoticeButton": { "type": "boolean" },
+        "cookieUse3dPart": { "type": "boolean" },
+        "defaultCookieNoticeMessage": { "type": "string" },
+        "defaultCookieNoticeUrl": { "type": "string" },
+        "enableDownloadLink": { "type": "boolean" },
+        "enableAppStateInHash": { "type": "boolean" },
+        "confirmOnWindowClose": { "type": "boolean" },
+        "altShiftDragRotate": { "type": "boolean" },
+        "onFocusOnly": { "type": "boolean" },
+        "doubleClickZoom": { "type": "boolean" },
+        "keyboard": { "type": "boolean" },
+        "mouseWheelZoom": { "type": "boolean" },
+        "shiftDragZoom": { "type": "boolean" },
+        "dragPan": { "type": "boolean" },
+        "pinchRotate": { "type": "boolean" },
+        "pinchZoom": { "type": "boolean" },
+        "zoomDelta": { "type": ["number", "string", "null"] },
+        "zoomDuration": { "type": ["number", "string", "null"] }
+      }
+    },
+    "toolType": {
+      "description": "Verktygstyper som klienten känner till, i den stavning som ska användas.",
+      "enum": [
+        "addresssearch",
+        "anchor",
+        "bookmarks",
+        "buffer",
+        "collector",
+        "coordinates",
+        "documenthandler",
+        "dummy",
+        "edit",
+        "export",
+        "externalLinks",
+        "fir",
+        "fmeserver",
+        "fmeServer",
+        "geosuiteexport",
+        "infoclick",
+        "infodialog",
+        "information",
+        "informative",
+        "kir",
+        "layercomparer",
+        "layerswitcher",
+        "location",
+        "mailform",
+        "mapillary",
+        "measurer",
+        "osmsearch",
+        "planchecker",
+        "preset",
+        "print",
+        "propertychecker",
+        "routing",
+        "search",
+        "sketch",
+        "streetview",
+        "timeslider"
+      ]
+    },
+    "caseSensitiveToolType": {
+      "description": "Verktygstyper som koden jämför exakt, så att annan skiftläge inte hittas.",
+      "enum": [
+        "collector",
+        "edit",
+        "externalLinks",
+        "infoclick",
+        "information",
+        "layerswitcher",
+        "preset",
+        "search"
+      ]
+    },
+    "tool": {
+      "type": "object",
+      "required": ["type", "options"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "type": "string", "minLength": 1 },
+        "index": { "type": ["number", "string"] },
+        "options": { "type": ["object", "array"] }
+      },
+      "if": { "properties": { "type": { "const": "infodialog" } } },
+      "then": {
+        "properties": {
+          "options": { "items": { "$ref": "#/definitions/commonOptions" } }
+        }
+      },
+      "else": {
+        "properties": { "options": { "$ref": "#/definitions/commonOptions" } }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["type"],
+            "properties": { "type": { "const": "layerswitcher" } }
+          },
+          "then": {
+            "properties": {
+              "options": { "$ref": "#/definitions/layerswitcherOptions" }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["type"],
+            "properties": { "type": { "const": "search" } }
+          },
+          "then": {
+            "properties": {
+              "options": { "$ref": "#/definitions/searchOptions" }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["type"],
+            "properties": { "type": { "const": "edit" } }
+          },
+          "then": {
+            "properties": {
+              "options": { "$ref": "#/definitions/editOptions" }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["type"],
+            "properties": { "type": { "const": "layercomparer" } }
+          },
+          "then": {
+            "properties": {
+              "options": { "$ref": "#/definitions/layercomparerOptions" }
+            }
+          }
+        }
+      ]
+    },
+    "commonOptions": {
+      "description": "Nycklar som många verktyg delar. Verktygens egna nycklar kontrolleras inte.",
+      "type": "object",
+      "properties": {
+        "target": {
+          "enum": ["toolbar", "left", "right", "control", "hidden", ""]
+        },
+        "position": { "type": "string" },
+        "width": { "type": ["number", "string", "null"] },
+        "height": { "type": ["number", "string", "null"] },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "visibleAtStart": { "type": "boolean" },
+        "visibleForGroups": { "$ref": "#/definitions/stringList" }
+      }
+    },
+    "layerswitcherOptions": {
+      "type": "object",
+      "required": ["baselayers", "groups"],
+      "properties": {
+        "baselayers": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/layerRef" }
+        },
+        "groups": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/group" }
+        },
+        "quickAccessPresets": {
+          "type": "array",
+          "items": { "type": "object" }
+        }
+      }
+    },
+    "layerRef": {
+      "description": "Pekar på ett lager i layers.json. Övriga nycklar skriver över lagrets egna.",
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "drawOrder": { "type": "number" },
+        "visibleAtStart": { "type": "boolean" },
+        "infobox": { "type": "string" },
+        "visibleForGroups": { "$ref": "#/definitions/stringList" }
+      }
+    },
+    "group": {
+      "type": "object",
+      "required": ["id", "name", "layers"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "type": "string" },
+        "name": { "type": "string" },
+        "parent": { "type": "string" },
+        "toggled": { "type": "boolean" },
+        "expanded": { "type": "boolean" },
+        "exclusive": { "type": "boolean" },
+        "infogroupvisible": { "type": "boolean" },
+        "infogrouptitle": { "type": "string" },
+        "infogrouptext": { "type": "string" },
+        "infogroupurl": { "type": "string" },
+        "infogroupurltext": { "type": "string" },
+        "infogroupopendatalink": { "type": "string" },
+        "infogroupowner": { "type": "string" },
+        "layers": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/layerRef" }
+        },
+        "groups": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/group" }
+        }
+      }
+    },
+    "searchOptions": {
+      "type": "object",
+      "required": ["layers"],
+      "properties": {
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "visibleForGroups": { "$ref": "#/definitions/stringList" }
+            }
+          }
+        },
+        "selectedSources": { "$ref": "#/definitions/stringList" }
+      }
+    },
+    "editOptions": {
+      "type": "object",
+      "properties": {
+        "activeServices": {
+          "description": "Antingen en lista med id, eller en lista med objekt.",
+          "type": ["array", "null"],
+          "items": {
+            "type": ["string", "object"],
+            "required": ["id"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "visibleForGroups": { "$ref": "#/definitions/stringList" }
+            }
+          }
+        }
+      }
+    },
+    "layercomparerOptions": {
+      "type": "object",
+      "properties": {
+        "chosenLayers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "caption": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

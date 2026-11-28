@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Docs: Reference for the layer store `App_Data/layers.json` (`docs/admin-config-layers.md`) with a JSON Schema (`docs/schemas/layers.schema.json`) for all eight layer types, for troubleshooting and the occasional hand edit.
 
+- Docs: Reference for the map files `App_Data/<map>.json` (`docs/admin-config-map.md`) with a JSON Schema (`docs/schemas/map.schema.json`) covering the map settings, the layer tree and the places where a map refers to layers. The options of individual tools are left to the per-tool guides.
+
+- Core: `scripts/validate-config.mjs` also checks map files, and warns about layer ids missing from `layers.json`, unknown or wrongly capitalised tool types and duplicate tools or layers.
+
 - Core: `scripts/validate-config.mjs` checks `appConfig.json`, Admin's `config.json` and `layers.json` against those schemas from a terminal, with line numbers and duplicate layer ids. It needs only Node, so it can be copied to a server together with the schemas, and it never prints values from the file, which may be credentials.
 
 ### Changed

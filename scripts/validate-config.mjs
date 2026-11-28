@@ -2,8 +2,12 @@
 
 /**
  * @fileoverview Checks Hajk configuration files against the schemas in
- * docs/schemas/. Handles the client's appConfig.json, Admin's config.json and
- * the layer store App_Data/layers.json; the type is detected from the content.
+ * docs/schemas/. Handles the client's appConfig.json, Admin's config.json, the
+ * layer store App_Data/layers.json and the map files App_Data/<map>.json; the
+ * type is detected from the content.
+ *
+ * For a map file the layer ids are also looked up in layers.json: the one given
+ * on the command line, or else the one next to the map file.
  *
  * Usage:
  *   node validate-config.mjs <file> [<file> ...]
@@ -296,7 +300,9 @@ function validate(data, schema, root, pointer = "") {
 function detectType(data) {
   if (typeOf(data) !== "object") return null;
   const has = (key) => Object.hasOwn(data, key);
-  if (has("tools") && has("map")) return { name: "kartfil" };
+  if (has("tools") && has("map")) {
+    return { name: "kartfil", schema: "map.schema.json" };
+  }
   if (has("mapserviceBase") || has("availableTools")) {
     return { name: "appConfig.json", schema: "appconfig.schema.json" };
   }
@@ -330,6 +336,208 @@ function findDuplicateIds(store) {
   return errors;
 }
 
+// ---------------------------------------------------------------------------
+// Map files
+// ---------------------------------------------------------------------------
+
+// Ids and tool types may be printed. Anything longer or stranger than that is
+// not one, and could be a credential pasted into the wrong place.
+const safeName = (v) =>
+  typeof v === "string" && /^[\w-]{1,40}$/.test(v) ? `"${v}"` : "(visas inte)";
+
+const listOf = (v) => (Array.isArray(v) ? v : []);
+
+function findTool(map, type) {
+  const index = listOf(map.tools).findIndex((t) => t?.type === type);
+  return { index, options: map.tools?.[index]?.options };
+}
+
+/** Layer tree entries and groups, with their pointers */
+function walkLayerTree(map) {
+  const { index, options } = findTool(map, "layerswitcher");
+  const base = `/tools/${index}/options`;
+  const layers = [];
+  const groups = [];
+  const add = (list, pointer) =>
+    listOf(list).forEach((l, i) =>
+      layers.push({ id: l?.id, at: `${pointer}/${i}` }),
+    );
+  const walk = (list, pointer) =>
+    listOf(list).forEach((group, i) => {
+      const at = `${pointer}/${i}`;
+      groups.push({ id: group?.id, at });
+      add(group?.layers, `${at}/layers`);
+      walk(group?.groups, `${at}/groups`);
+    });
+  add(options?.baselayers, `${base}/baselayers`);
+  walk(options?.groups, `${base}/groups`);
+  return { layers, groups };
+}
+
+function checkTools(map, schema) {
+  const known = schema.definitions.toolType.enum;
+  const exact = schema.definitions.caseSensitiveToolType.enum;
+  const warnings = [];
+  const seen = new Set();
+
+  listOf(map.tools).forEach((tool, i) => {
+    if (typeof tool?.type !== "string") return;
+    const at = `/tools/${i}/type`;
+    const lower = tool.type.toLowerCase();
+    const spelling = known.find((k) => k.toLowerCase() === lower);
+
+    if (!spelling) {
+      warnings.push({
+        at,
+        message: `okänd verktygstyp ${safeName(tool.type)}, verktyget laddas inte`,
+      });
+    } else if (exact.includes(spelling) && tool.type !== spelling) {
+      warnings.push({ at, message: `ska skrivas exakt "${spelling}"` });
+    }
+    if (seen.has(lower)) {
+      warnings.push({
+        at,
+        message: "verktyget finns redan, bara det första används",
+      });
+    }
+    seen.add(lower);
+  });
+  return warnings;
+}
+
+function checkMap(map, schema) {
+  const warnings = checkTools(map, schema);
+
+  const code = map.map?.projection;
+  const codes = listOf(map.projections).map((p) => p?.code);
+  const builtIn = ["EPSG:3857", "EPSG:4326"];
+  if (code && !codes.includes(code) && !builtIn.includes(code)) {
+    warnings.push({
+      at: "/map/projection",
+      message: "koden finns inte i listan projections",
+    });
+  }
+
+  const { layers, groups } = walkLayerTree(map);
+  const groupIds = new Set();
+  for (const { id, at } of groups) {
+    if (groupIds.has(id)) {
+      warnings.push({ at, message: "en annan grupp har samma id" });
+    }
+    groupIds.add(id);
+  }
+  const layerIds = new Set();
+  for (const { id, at } of layers) {
+    if (typeof id !== "string") continue;
+    if (layerIds.has(id)) {
+      warnings.push({
+        at,
+        message: `lagret ${safeName(id)} finns redan i lagerträdet`,
+      });
+    }
+    layerIds.add(id);
+  }
+  return warnings;
+}
+
+/** Every place in a map file that refers to a layer in layers.json */
+function layerReferences(map) {
+  const tree = [
+    "wmslayers",
+    "wmtslayers",
+    "xyzlayers",
+    "pmtileslayers",
+    "vectorlayers",
+    "arcgislayers",
+  ];
+  const refs = walkLayerTree(map).layers.map((l) => ({ ...l, lists: tree }));
+  const add = (type, key, lists) => {
+    const { index, options } = findTool(map, type);
+    const value = options?.[key];
+    const at = `/tools/${index}/options/${key}`;
+    // An entry is either the id itself or an object with an id
+    const idOf = (v) => (typeof v === "string" ? v : v?.id);
+    if (Array.isArray(value)) {
+      value.forEach((v, i) =>
+        refs.push({ id: idOf(v), at: `${at}/${i}`, lists }),
+      );
+    } else {
+      refs.push({ id: value, at, lists });
+    }
+  };
+  add("search", "layers", ["wfslayers"]);
+  add("search", "selectedSources", ["wmslayers"]);
+  add("edit", "activeServices", ["wfstlayers"]);
+  add("collector", "serviceId", ["wfstlayers"]);
+  add("layercomparer", "chosenLayers", tree);
+  return refs.filter((r) => typeof r.id === "string" && r.id !== "");
+}
+
+function checkLayerReferences(map, store) {
+  const listById = new Map();
+  for (const [list, layers] of Object.entries(store)) {
+    for (const layer of listOf(layers)) {
+      if (!listById.has(layer?.id)) listById.set(layer?.id, list);
+    }
+  }
+
+  const warnings = [];
+  for (const { id, at, lists } of layerReferences(map)) {
+    const list = listById.get(id);
+    const name = `lagret ${safeName(id)}`;
+    if (!list) {
+      warnings.push({ at, message: `${name} finns inte i layers.json` });
+    } else if (!lists.includes(list)) {
+      warnings.push({
+        at,
+        message: `${name} ligger i ${list}, här väntas ${lists.join(", ")}`,
+      });
+    } else if (list === "arcgislayers") {
+      warnings.push({
+        at,
+        message: `${name} är ett ArcGIS-lager, som klienten inte skapar`,
+      });
+    }
+  }
+
+  const planChecker = findTool(map, "planchecker");
+  const planLayer = planChecker.options?.wmsLayerId;
+  if (planLayer && !walkLayerTree(map).layers.some((l) => l.id === planLayer)) {
+    warnings.push({
+      at: `/tools/${planChecker.index}/options/wmsLayerId`,
+      message: "lagret finns inte i kartans lagerträd",
+    });
+  }
+  return warnings;
+}
+
+/** @returns the parsed layer store, or null if the file is not a readable one */
+function readStore(path) {
+  try {
+    const text = readFileSync(path, "utf8").replace(/^﻿/, "");
+    const { data } = parseJson(text);
+    return detectType(data)?.name === "layers.json" ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A layers.json named on the command line wins over the one next to the map */
+function findStore(mapPath, allPaths) {
+  const dir = dirname(mapPath);
+  const candidates = [
+    ...allPaths.filter((p) => p !== mapPath),
+    join(dir, "layers.json"),
+    // for App_Data/templates/
+    join(dir, "..", "layers.json"),
+  ];
+  for (const path of candidates) {
+    const store = readStore(path);
+    if (store) return { path, store };
+  }
+  return null;
+}
+
 // "/wmslayers/3/layersInfo/0/id" -> "wmslayers[3] (id abc123).layersInfo[0].id"
 function describe(pointer, data) {
   let current = data;
@@ -341,6 +549,10 @@ function describe(pointer, data) {
     // Layer ids are not secrets and are what Admin and the map files refer to
     if (/^\w+layers\[\d+\]$/.test(text) && typeof current?.id === "string") {
       text += ` (id ${current.id})`;
+    }
+    // In a map file the tool type says more than the position does
+    if (/^tools\[\d+\]$/.test(text) && /^\w{1,30}$/.test(current?.type)) {
+      text += ` (${current.type})`;
     }
   }
   return text || "filen";
@@ -357,7 +569,7 @@ function loadSchema(file) {
 }
 
 /** @returns {number} 0 = ok, 1 = errors in the file, 2 = not checked */
-function checkFile(path) {
+function checkFile(path, index, allPaths) {
   console.log(`\n${path}`);
   let text;
   try {
@@ -392,14 +604,27 @@ function checkFile(path) {
 
   const schema = loadSchema(type.schema);
   const errors = validate(data, schema, schema);
-  if (type.name === "layers.json") {
-    errors.push(...findDuplicateIds(data));
-    if (hasBom) {
-      errors.push({
-        at: "",
-        message: "filen börjar med en BOM. Spara som UTF-8 utan BOM",
-      });
+  const warnings = [];
+  const notes = [];
+  if (type.name === "layers.json") errors.push(...findDuplicateIds(data));
+  if (type.name === "kartfil") {
+    warnings.push(...checkMap(data, schema));
+    const found = findStore(path, allPaths);
+    if (found) {
+      warnings.push(...checkLayerReferences(data, found.store));
+      notes.push(`Lagerreferenserna kontrollerade mot ${found.path}`);
+    } else {
+      notes.push(
+        "Lagerreferenserna är inte kontrollerade: ange även layers.json.",
+      );
     }
+  }
+  // The backend reads these two with JSON.parse
+  if (hasBom && ["layers.json", "kartfil"].includes(type.name)) {
+    errors.push({
+      at: "",
+      message: "filen börjar med en BOM. Spara som UTF-8 utan BOM",
+    });
   }
 
   const lineOf = (at) => lines.get(at) ?? 1;
@@ -408,15 +633,25 @@ function checkFile(path) {
     console.log(`  FEL  rad ${lineOf(at)}: ${describe(at, data)}: ${message}`);
   }
   for (const { key, line } of duplicates) {
-    console.log(
-      `  VARNING  rad ${line}: nyckeln "${key}" står två gånger, den sista gäller`,
-    );
+    warnings.push({
+      line,
+      message: `nyckeln "${key}" står två gånger, den sista gäller`,
+    });
   }
-  console.log(
-    errors.length
-      ? `  ${type.name}: ${errors.length} fel`
-      : `  ${type.name}: OK`,
-  );
+  for (const warning of warnings) warning.line ??= lineOf(warning.at);
+  warnings.sort((a, b) => a.line - b.line);
+  for (const { at, line, message } of warnings) {
+    const where = at ? `${describe(at, data)}: ` : "";
+    console.log(`  VARNING  rad ${line}: ${where}${message}`);
+  }
+  for (const note of notes) console.log(`  ${note}`);
+
+  const result = errors.length ? `${errors.length} fel` : "OK";
+  const count = warnings.length;
+  const extra = count
+    ? `, ${count} ${count > 1 ? "varningar" : "varning"}`
+    : "";
+  console.log(`  ${type.name}: ${result}${extra}`);
   return errors.length ? 1 : 0;
 }
 

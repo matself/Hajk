@@ -34,6 +34,8 @@ This is a monorepo with three independent apps — no root-level workspace tooli
 
 `App_Data/layers.json` is documented in `docs/admin-config-layers.md`, with a schema in `docs/schemas/layers.schema.json`. A change to what is stored per layer updates both.
 
+The map files `App_Data/<map>.json` are documented in `docs/admin-config-map.md`, with a schema in `docs/schemas/map.schema.json`. A new key in `map` or in the layer tree, or a new tool type, updates both. Per-tool options are not covered by the schema.
+
 `node scripts/validate-config.mjs <file>` checks these files against the schemas. It implements only the schema keywords in use and refuses unknown ones; extend it when a schema needs another.
 
 ## Development Workflow
