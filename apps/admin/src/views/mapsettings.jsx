@@ -3138,9 +3138,10 @@ class Menu extends Component {
                 {options}
               </select>
               &nbsp;
+              {/* FORK (hash-only URLs): upstream links with "?m=" */}
               <ColorButtonBlue
                 startIcon={<OpenInNewIcon />}
-                href={`${this.props.config.url_client_ui}?m=${this.props.model.attributes.mapFile}`}
+                href={`${this.props.config.url_client_ui}#m=${this.props.model.attributes.mapFile}`}
                 target="_blank"
               >
                 Öppna i nytt fönster

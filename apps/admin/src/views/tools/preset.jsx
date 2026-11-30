@@ -538,10 +538,11 @@ class ToolOptions extends Component {
               </div>
               <div>
                 <label>Url*</label>
+                {/* FORK (hash-only URLs): the example link uses "#" */}
                 <input
                   name="presetUrl"
                   type="text"
-                  placeholder="Länk från Dela-verktyget, t.ex. https://karta.kommun.se/?m=map_1&x=147325.27&y=6398754.17&z=4"
+                  placeholder="Länk från Dela-verktyget, t.ex. https://karta.kommun.se/#m=map_1&x=147325.27&y=6398754.17&z=4"
                   required
                   ref="preset_url"
                 />

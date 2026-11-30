@@ -1,6 +1,6 @@
 # Kartfiler (`<karta>.json`)
 
-Varje karta är en fil i `App_Data`, till exempel `App_Data/map_1.json`, och öppnas med `?m=map_1` i adressen. Filnamnet får bara innehålla `A–Z`, `a–z`, `0–9`, `_` och `-`. Filen redigeras normalt i Admin. Den här sidan är till för felsökning och för de få tillfällen då filen måste rättas för hand.
+Varje karta är en fil i `App_Data`, till exempel `App_Data/map_1.json`, och öppnas med `#m=map_1` i adressen. Filnamnet får bara innehålla `A–Z`, `a–z`, `0–9`, `_` och `-`. Filen redigeras normalt i Admin. Den här sidan är till för felsökning och för de få tillfällen då filen måste rättas för hand.
 
 Lagren definieras inte här. Kartfilen pekar på dem med `id`, och själva lagren står i [layers.json](admin-config-layers.md).
 

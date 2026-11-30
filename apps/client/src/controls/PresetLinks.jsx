@@ -58,15 +58,21 @@ class Preset extends React.PureComponent {
     let paramString = mapLink;
     try {
       const url = new URL(mapLink, document.location.href);
-      // Prefer the search part; fall back to the hash for hash-based app state.
-      // If the link carried neither (e.g. a bare "m=..&x=.." parameter string),
-      // keep the original string and let URLSearchParams parse it directly.
-      const fromUrl = url.search.length > 1 ? url.search : url.hash;
+      // FORK (hash-only URLs): a preset may use either part, or both.
+      // Read both parts, the hash wins. If the link carried neither (e.g. a
+      // bare "m=..&x=.." parameter string), keep the original string and let
+      // URLSearchParams parse it directly.
+      const fromUrl = [url.search.slice(1), url.hash.slice(1)]
+        .filter(Boolean)
+        .join("&");
       if (fromUrl) paramString = fromUrl;
     } catch {
       // Not a resolvable URL - treat the whole string as the parameter part.
     }
-    const queryParams = new URLSearchParams(paramString.replace(/^[#?]/, ""));
+    // Object.fromEntries keeps the last of two equal keys, i.e. the hash value
+    const queryParams = new URLSearchParams(
+      Object.fromEntries(new URLSearchParams(paramString.replace(/^[#?]/, "")))
+    );
     const x = queryParams.get("x");
     const y = queryParams.get("y");
     const z = queryParams.get("z");

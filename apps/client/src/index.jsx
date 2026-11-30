@@ -18,6 +18,8 @@ import HajkThemeProvider from "./components/HajkThemeProvider";
 import { initHFetch, hfetch, initFetchWrapper } from "./utils/FetchWrapper";
 import LocalStorageHelper from "./utils/LocalStorageHelper";
 import { getMergedSearchAndHashParams } from "./utils/getMergedSearchAndHashParams";
+// FORK (hash-only URLs)
+import { moveSearchParamsToHash } from "./utils/hashParams";
 import {
   AccessError,
   NotFoundError,
@@ -223,6 +225,10 @@ try {
 
   // Update hfetch with loaded config.
   initFetchWrapper(appConfig);
+
+  // FORK (hash-only URLs): rewrite ?m=... to #m=... before anything reads or
+  // copies the address. Does not reload the page.
+  moveSearchParamsToHash();
 
   // Grab URL params and save for later use
   const initialURLParams = getMergedSearchAndHashParams();

@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Client + Admin: Hajk now puts its URL parameters after `#` only. Links using `?` still work and are rewritten without a reload when the map opens, so the address bar no longer ends up as `?m=a#m=a&...`, where the hash silently won. Dela, the map switcher and Admin's link to a map create `#` links. Without live hash updates, changing the hash reloads the page, as changing `?` did. This diverges from upstream code.
 - Client: The loading screen now shows a rotating grayscale globe (`globe2.svg`) instead of the flat spinning wireframe. A colour variant (`globe1.svg`) is also included. The CSS rotation on `.compass` is removed since the SVGs animate themselves.
 - Client + Admin: The Docker configuration files are back in step with the standard ones. `appConfig.docker.json` gets the same `availableTools` (adds AddressSearch, MailForm, Mapillary, OsmSearch and PlanChecker; drops Buffer, Edit, FmeServer, PropertyChecker, Sketch and TimeSlider, which this edition hides). Admin's `config.docker.json` gets the `searchsources` section and the Söklager tab in place of Söktjänster, `hiddenTools`, `url_client_ui`, `use_document_folders` and `url_folder_list`. Not tested in a Docker build.
 
@@ -32,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Client: A Dela link no longer drags along the `#` part the map was opened with. Without live hash updates that old part overrode the new position, zoom and layers for the recipient.
 - Client + Admin: Legends (LayerSwitcher and Print) now load for QGIS Server layers. GetLegendGraphic was sent with a hardcoded `VERSION=1.0.0`, which QGIS Server rejects with 400 Bad Request; QGIS layers now use `VERSION=1.3.0`. Admin's server type dropdown now shows "QGIS server" instead of "qgis" (stored value unchanged).
 
 ## [v4.4.0-experimental](https://github.com/matself/Hajk/releases/tag/v4.4.0-experimental) - 2026-09-27

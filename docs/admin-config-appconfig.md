@@ -63,11 +63,11 @@ Ett minsta exempel:
 | Nyckel           | Typ    | Krävs | Betydelse                                                                                                                                                                                                    |
 | ---------------- | ------ | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `mapserviceBase` | sträng | ja    | Backendens API-adress, utan avslutande snedstreck. Relativ (`/api/v2`) när klient och backend ligger bakom samma adress, annars fullständig (`http://localhost:3002/api/v2`).                                |
-| `defaultMap`     | sträng | ja    | Kartan som öppnas när adressen saknar `?m=`. Filnamnet i `App_Data` utan `.json`.                                                                                                                            |
+| `defaultMap`     | sträng | ja    | Kartan som öppnas när adressen saknar `#m=`. Filnamnet i `App_Data` utan `.json`.                                                                                                                            |
 | `proxy`          | sträng | nej   | Textprefix som sätts före `mapserviceBase` och före vissa lager- och tjänsteadresser. Normalt utelämnad.                                                                                                     |
 | `searchProxy`    | sträng | nej   | Textprefix före söklagrens WFS-adress, med avslutande snedstreck: `/api/v2/searchproxy/`. Backendens proxy släpper bara igenom adresser som finns i lagerförrådet. Tom: webbläsaren anropar tjänsten direkt. |
 
-**Tom `mapserviceBase`** gör att klienten inte använder någon backend. Den läser då `simpleMapAndLayersConfig.json` i samma katalog som `appConfig.json`, eller `<namn>.json` om adressen har `?m=<namn>`. `defaultMap` används inte i det läget.
+**Tom `mapserviceBase`** gör att klienten inte använder någon backend. Den läser då `simpleMapAndLayersConfig.json` i samma katalog som `appConfig.json`, eller `<namn>.json` om adressen har `#m=<namn>`. `defaultMap` används inte i det läget.
 
 `localhost` i `mapserviceBase` syftar på besökarens egen dator. Det fungerar under utveckling men inte på en server.
 
@@ -207,7 +207,7 @@ Vanliga nycklar:
 | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | Klienten visar "Konfigurationen kunde inte läsas" och nämner `appConfig.json` | Syntaxfel i filen, eller filen saknas.                                                                                                 |
 | "Kartservern svarar inte"                                                     | Fel `mapserviceBase`, backend är inte igång, eller http/https blandas. Öppna den tekniska informationen på felsidan.                   |
-| "Kartan finns inte"                                                           | Fel `defaultMap` eller `?m=`, eller kartfilen saknas i `App_Data`.                                                                     |
+| "Kartan finns inte"                                                           | Fel `defaultMap` eller `#m=`, eller kartfilen saknas i `App_Data`.                                                                     |
 | Ett verktyg syns inte i kartan                                                | Saknas i `availableTools` eller i kartans `tools`, eller felstavat. Se webbläsarkonsolen (F12).                                        |
 | Verktyg som inte borde finnas laddas                                          | `availableTools` saknas, är tom eller innehåller bara okända namn.                                                                     |
 | Sökningen ger inga träffar och konsolen visar CORS-fel                        | Sätt `searchProxy` till `/api/v2/searchproxy/`.                                                                                        |

@@ -104,14 +104,15 @@ class MapSwitcher extends React.PureComponent {
       window.location.href = url.toString();
     } else {
       // If live hash params are disabled, fall back to the old and tried
-      // method of setting query params. This will also reload the page
-      // so no need to take care of component state here. But we want to ensure
+      // method of setting all params at once. The page reloads (see the
+      // hashchange listener in App) so no need to take care of component state here. But we want to ensure
       // that user ends up in the same place, so we grab the x, y and z too.
       const x = this.map.getView().getCenter()[0];
       const y = this.map.getView().getCenter()[1];
       const z = this.map.getView().getZoom();
 
-      window.location.href = `${window.location.origin}${window.location.pathname}?m=${selectedMap}&x=${x}&y=${y}&z=${z}`;
+      // FORK (hash-only URLs): upstream uses "?" instead of "#" here.
+      window.location.href = `${window.location.origin}${window.location.pathname}#m=${selectedMap}&x=${x}&y=${y}&z=${z}`;
     }
   };
 

@@ -2,18 +2,19 @@
 
 Hajks klient kan styras helt via parametrar i webbadressen. Det är samma "länkspråk" som används av [Dela](admin-tool-anchor.md)-verktyget (som bygger länken automatiskt utifrån kartans aktuella tillstånd), [Genvägar](admin-tool-preset.md) (där administratören skriver länkarna för hand) och av externa system som vill djuplänka in i en specifik vy.
 
-Källa: `apps/client/src/models/appModel/urlParamsMerger.js`, `apps/client/src/models/AnchorModel.js` och `apps/client/src/components/App.jsx` (hashchange-lyssnaren).
+Källa: `apps/client/src/utils/hashParams.js`, `apps/client/src/models/appModel/urlParamsMerger.js`, `apps/client/src/models/AnchorModel.js` och `apps/client/src/components/App.jsx` (hashchange-lyssnaren).
 
-## Query-sträng eller hash — båda funkar
-
-Parametrarna kan skrivas antingen som vanlig query-sträng eller efter `#` som hash:
+## Parametrarna står efter `#`
 
 ```
-https://host/path?x=147325&y=6398754&z=4
-https://host/path#x=147325&y=6398754&z=4
+https://host/path#m=map_1&x=147325&y=6398754&z=4
 ```
 
-Klienten läser båda och slår ihop dem (`getMergedSearchAndHashParams`) — finns samma parameter på båda ställena vinner hash-värdet. I normalläge (`enableAppStateInHash` av, se [Kartinställningar → Inställningar](admin-mapoptions.md)) läses parametrarna bara vid sidladdning. Är `enableAppStateInHash` på hålls hash-delen av URL:en levande synkad med kartans tillstånd hela tiden, och att ändra hash manuellt (utan sidladdning) uppdaterar kartan direkt — utom `m`, ett byte där gör alltid en full omladdning.
+Allt som Hajk själv skapar (Dela, kartbyte, adressraden, länken till kartan i Admin) har parametrarna efter `#`. Den delen skickas aldrig till servern.
+
+Äldre länkar med `?` fungerar fortfarande. Vid sidladdning flyttar klienten parametrarna i tabellen nedan till `#`-delen utan att ladda om sidan, så `?m=map_1` blir `#m=map_1`. Finns samma parameter på båda ställena vinner värdet efter `#`. Andra parametrar, till exempel från en kampanjlänk, lämnas kvar efter `?`.
+
+I normalläge (`enableAppStateInHash` av, se [Kartinställningar → Inställningar](admin-mapoptions.md)) läses parametrarna bara vid sidladdning, och ändrar man `#`-delen för hand laddas sidan om. Är `enableAppStateInHash` på hålls `#`-delen levande synkad med kartans tillstånd, och en ändring för hand uppdaterar kartan direkt, utom `m` som alltid ger en full omladdning.
 
 ## Parametrar
 
@@ -41,4 +42,4 @@ Saknas `x`/`y`/`z` faller klienten tillbaka på kartans konfigurerade standardv�
 
 ---
 
-_Detta dokument beskriver läget i koden per 2026-09-21._
+_Detta dokument beskriver läget i koden per 2026-11-29._

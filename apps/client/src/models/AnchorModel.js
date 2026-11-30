@@ -1,4 +1,6 @@
 import { PLUGINS_TO_IGNORE_IN_HASH_APP_STATE } from "../constants";
+// FORK (hash-only URLs)
+import { getHashParams, STICKY_URL_PARAMS } from "../utils/hashParams";
 import { isValidLayerId } from "../utils/Validator";
 import { debounce } from "../utils/debounce";
 
@@ -225,10 +227,10 @@ class AnchorModel {
     const q = document.getElementById("searchInputField")?.value.trim() || "";
     const f = this.#cqlFilters;
 
-    // Split current URL on the "?" and just get the first part. This
-    // way we'll get rid of any unwanted search params, without messing
-    // up the remaining portion of URL (protocol, host, path, hash).
-    const url = new URL(document.location.href.split("?")[0]);
+    // FORK (hash-only URLs): upstream splits on "?" only.
+    // Start from the address without its "?" and "#" parts, so that nothing
+    // left over from how the map was opened follows along into the link.
+    const url = new URL(document.location.href.split(/[?#]/)[0]);
 
     // The following params are always appended
     url.searchParams.append("m", this.#app.config.activeMap);
@@ -261,18 +263,24 @@ class AnchorModel {
       // We want to update the URL with new hash value only
       // if the newly calculated hash differs from the one that
       // already exists in URL.
-      const newHash = "#" + url.searchParams.toString();
+      // FORK (hash-only URLs): carry over e.g. "clean", which now lives in the
+      // hash and would otherwise be lost on the first live update.
+      const hashParams = new URLSearchParams(url.searchParams);
+      const currentParams = getHashParams();
+      STICKY_URL_PARAMS.filter((key) => currentParams.has(key)).forEach((key) =>
+        hashParams.set(key, currentParams.get(key))
+      );
+      const newHash = "#" + hashParams.toString();
       if (newHash !== window.location.hash) {
         window.location.hash = newHash;
       }
     }
 
-    if (this.#app.config.mapConfig.map.enableAppStateInHash === true) {
-      // Finalize by setting hash value by using all search params AND
-      // removing all search params. I.e.: no more ?, only # in our URL.
-      url.hash = url.searchParams.toString();
-      url.search = "";
-    }
+    // FORK (hash-only URLs): upstream does this only with enableAppStateInHash
+    // on, and returns a "?" link otherwise.
+    // Finalize by moving all params to the hash. I.e.: no ?, only # in our URL.
+    url.hash = url.searchParams.toString();
+    url.search = "";
     return url.toString();
   });
 }

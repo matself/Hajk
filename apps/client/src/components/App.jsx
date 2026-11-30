@@ -8,6 +8,8 @@ import Observer from "react-event-observer";
 import { isMobile } from "../utils/IsMobile";
 import { mapDirectionToAngle } from "../utils/mapDirectionToAngle";
 import { getMergedSearchAndHashParams } from "../utils/getMergedSearchAndHashParams";
+// FORK (hash-only URLs)
+import { getHashParams, hasHajkParams } from "../utils/hashParams";
 import SrShortcuts from "../components/SrShortcuts/SrShortcuts";
 import Analytics from "../models/Analytics";
 import AppModel from "../models/AppModel";
@@ -598,7 +600,7 @@ class App extends React.PureComponent {
       });
 
     // This event is used to allow controlling Hajk programmatically, e.g in an embedded context, see #1252
-    this.props.config.mapConfig.map.enableAppStateInHash === true &&
+    if (this.props.config.mapConfig.map.enableAppStateInHash === true) {
       window.addEventListener(
         "hashchange",
         () => {
@@ -703,6 +705,18 @@ class App extends React.PureComponent {
         },
         false
       );
+    } else {
+      // FORK (hash-only URLs): upstream has no listener here, since its links
+      // use "?", which reloads by itself.
+      // Without live updates the params are only read at startup, so a new
+      // link entered in the same tab (or the Back button) needs a reload.
+      window.addEventListener("hashchange", () => {
+        const params = getHashParams();
+        if (hasHajkParams(params) || window.location.hash === "") {
+          window.location.reload();
+        }
+      });
+    }
 
     // Register various global listeners.
     this.globalObserver.subscribe("infoClick.mapClick", (results) => {
