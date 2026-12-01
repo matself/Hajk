@@ -2390,11 +2390,11 @@ class Menu extends Component {
                 />
                 &nbsp;
                 <label className="long-label" htmlFor="showFilter">
-                  Visa filter{" "}
+                  Visa fältet &quot;Sök lager&quot;{" "}
                   <i
                     className="fa fa-question-circle"
                     data-toggle="tooltip"
-                    title="När rutan är ikryssad visas ett fält i lagerhanteraren för filter."
+                    title='När rutan är ikryssad visas sökfältet "Sök lager" i lagerhanteraren. Det filtrerar lagerträdet medan användaren skriver.'
                   />
                 </label>
               </div>

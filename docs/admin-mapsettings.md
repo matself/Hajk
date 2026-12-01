@@ -47,7 +47,7 @@ Om LayerSwitcher-verktyget överhuvudtaget ska vara aktivt i kartan.
 | Synlig vid start (mobil) | Samma, men för mobilvyn. |
 | Visa brödsmulor | Visar små kort längst ner på skärmen, ett per aktivt lager. |
 | Visa en flik med ritordning | Lägger till en flik i lagerhanterarens gränssnitt (i Klienten) för att låta slutanvändaren själv ändra ritordning på tända lager — se egen sektion nedan. |
-| Visa filter | Visar ett textfilter i lagerhanteraren. |
+| Visa fältet "Sök lager" | Visar sökfältet "Sök lager" i lagerhanteraren, som filtrerar lagerträdet medan användaren skriver. Sparas som `showFilter` i kartfilen. |
 | Försök göra teckenförklaring transparent (Experimentell) | Försöker göra GetLegendGraphic transparent och lägger till bakgrund; text blir vit i dark mode för GeoServer. |
 | Försök hämta teckenförklaring i 180dpi (Experimentell) | Begär legend-bilder i högre upplösning. |
 | Visa transparensreglage | Global på/av-switch. Måste vara ikryssad för att transparensreglage ska kunna visas för *något* lager, oavsett per-lager-inställning. |
