@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Client: The alternative logos `logoLight_x.png` and `logoDark_x.png` are now the plain text "HAJX Experimental" in Square721, drawn at 654 × 96 px (three times the 218 × 32 px area in the drawer header) with no surrounding padding, so they fill the space and stay legible.
 - Admin: The LayerSwitcher setting "Visa filter" is now called "Visa fältet "Sök lager"", with a matching tooltip, because the old name did not say that it turns on the layer search. The stored key is still `showFilter`, so existing maps are unaffected.
 - Client + Admin: Hajk now puts its URL parameters after `#` only. Links using `?` still work and are rewritten without a reload when the map opens, so the address bar no longer ends up as `?m=a#m=a&...`, where the hash silently won. Dela, the map switcher and Admin's link to a map create `#` links. Without live hash updates, changing the hash reloads the page, as changing `?` did. This diverges from upstream code.
 - Client: The loading screen now shows a rotating grayscale globe (`globe2.svg`) instead of the flat spinning wireframe. A colour variant (`globe1.svg`) is also included. The CSS rotation on `.compass` is removed since the SVGs animate themselves.
