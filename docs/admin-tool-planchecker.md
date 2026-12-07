@@ -10,6 +10,21 @@ Verktyget är beroende av två delar som ligger utanför det här formuläret, o
 
 **2. Ett WMS-lager med detaljplanerna måste finnas i kartan.** Söktjänsten ritar ingenting — den levererar bara text — så utan lagret får användaren träffar på planer som inte syns. Lagret läggs upp som ett vanligt WMS-lager i [Lagerhanteraren](admin-layermanager.md) (Lantmäteriets visningstjänst kräver en token, se [Autentisering i WMS-formuläret](admin-wms-layer-form.md)) och måste dessutom **placeras i lagerväljarens trädstruktur**. Ett lager som bara finns i `layers.json` men inte i någon grupp läggs aldrig till i kartan, och kan då inte hittas av verktyget heller.
 
+## Vad användaren ser
+
+För varje plan som täcker den klickade punkten visar verktyget:
+
+- **Planens namn, beteckning och status**, och länkar till planhandlingarna.
+- **Syfte och beslutsuppgifter**, till exempel beslutstyp, antagande, laga kraft, genomförandetid, instans och diarienummer.
+- **På platsen** — bestämmelserna i punkten, ordnade under den användningsbestämmelse de reglerar. En användning räknas till platsen bara när dess eget område täcker punkten. Under användningen står det som gäller i punkten först, märkt "gäller i punkten". Bestämmelser i punkten som inte hör till någon användning där samlas under **Övriga bestämmelser i punkten**.
+- **Övriga bestämmelser i planen** — resten av planen, hopfälld.
+
+Ett klick på en bestämmelse ritar ut var den gäller och zoomar dit. Ett nytt klick på samma bestämmelse går tillbaka till det som gäller i punkten.
+
+Bestämmelsetexterna läses ur Lantmäteriets sökkatalog (referensobjekt), medan syfte, beslut och kopplingen mellan bestämmelser läses ur planens domänobjekt. Det är plandokumenten som är rättsligt bindande, och verktyget säger det.
+
+Kan domänobjektet inte hämtas visas planen ändå, med en upplysning om att syfte och beslutsuppgifter saknas och att bestämmelserna visas utan koppling till användning. Händer det för alla planer, kontrollera [Dokumentproxy](#avancerat).
+
 ## Fönsterinställningar
 
 Standardfälten **Sorteringsordning**, **Verktygsplacering**, **Fönsterplacering**, **Fönsterbredd** och **Fönsterhöjd** fungerar som för andra verktyg, se [Verktyg — översikt](admin-tooloptions.md). Verktyget levereras med `control` (knapp i kartans kontrollkolumn) och höjden `dynamic`.
@@ -45,7 +60,7 @@ Kommaseparerad lista över vilka planstatusar som ska tas med. Standard är `lag
 **Sökproxy** och **Dokumentproxy**
 Sökvägarna under `mapserviceBase` där backendens två proxyer är monterade (`detaljplanproxy` respektive `detaljplanassetproxy`). Ändra bara om de monterats på andra adresser i backend.
 
-Att det behövs två beror på att planhandlingarna (Plankarta, Planhandling, Beslutsprotokoll) ligger på en **annan adress** än söktjänsten — en systeradress, inte en underadress — men bakom samma inloggning. Utan den andra proxyn hamnar länkarna i en inloggningsruta som ingen användare kan svara på.
+Att det behövs två beror på att planhandlingarna (Plankarta, Planhandling, Beslutsprotokoll) och planens domänobjekt ligger på en **annan adress** än söktjänsten — en systeradress, inte en underadress — men bakom samma inloggning. Utan den andra proxyn hamnar länkarna i en inloggningsruta som ingen användare kan svara på, och planens syfte, beslutsuppgifter och gruppering under användning uteblir.
 
 ## Att känna till om täckningen
 
@@ -55,4 +70,4 @@ Det här är ingen brist i verktyget utan i underlaget, men det påverkar hur sv
 
 ---
 
-*Detta dokument beskriver läget i koden per 2026-11-23.*
+*Detta dokument beskriver läget i koden per 2026-12-07.*
