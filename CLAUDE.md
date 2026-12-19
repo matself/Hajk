@@ -363,7 +363,9 @@ explaining *why*, matching the existing style.
   JS/TS/JSON/MD). `.claude/commands/compliance-check.md` documents a CRLF-vs-Prettier
   caveat from an earlier state of the repo; if you see `Delete ␍` errors now, treat them as
   a real regression introduced by the change, not as pre-existing noise.
-- **No `.gitattributes`** — keep it that way unless asked, and make sure your editor writes LF.
+- **The only `.gitattributes` is `apps/client/.gitattributes`** (LF for text, binary for images,
+  fonts and `.ico`), so it covers nothing outside the client. Don't add or change one unless
+  asked, and make sure your editor writes LF.
 - **Client prebuild writes `.env.local`** (`VITE_APP_GIT_HASH`, `VITE_APP_BUILD_DATE`) and
   shells out to `git rev-parse HEAD`. Builds outside a git checkout need `.git` present —
   which is why the Dockerfile copies it.
