@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Client: A new plugin, `DocumentEditor`, for writing DocumentHandler documents in a window beside the map. Text can be pasted and formatted (headings, lists, fact boxes, web and map links), chapters added, moved and removed, and a link to the current map view added. It uses the existing admin permissions, and keeps images, media and iframes in existing documents unchanged. See `docs/document-editor.md`.
+- Client/Backend: A new plugin, `DocumentEditor`, shows a DocumentHandler document in a panel beside the map, the same view for readers and writers. With admin permission the text can be edited in place, saved as a draft that readers do not see, and published. The map follows the chapter being read, and links to the current map view can be added. See `docs/document-editor.md`.
 
 - Docs: Reference for the two hand-written configuration files, the client's `appConfig.json` and Admin's `config.json` (`docs/admin-config-appconfig.md`, also in the Admin manual), with JSON Schemas in `docs/schemas/` that VS Code applies to them and to their Docker variants through `.vscode/settings.json`. The keys were previously only discoverable by reading the code.
 

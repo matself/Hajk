@@ -68,3 +68,31 @@ export const createDocument = (
     headers: { "Content-Type": "text/plain" },
     body: JSON.stringify({ documentName, mapName, folderName }),
   });
+
+/** A saved but unpublished version of a document. */
+export interface Draft {
+  /** Fingerprint of the published version that the draft started from. */
+  base: string;
+  document: HajkDocument;
+}
+
+export const loadDraft = async (
+  folder: string,
+  name: string
+): Promise<Draft | null> =>
+  (
+    await (
+      await request(`/informative/draft/${docPath(folder, name)}`, {
+        cache: "no-store",
+      })
+    ).json()
+  ).draft;
+
+export const saveDraft = (folder: string, name: string, draft: Draft) =>
+  request(`/informative/draft/${docPath(folder, name)}`, {
+    ...json(draft),
+    method: "PUT",
+  });
+
+export const deleteDraft = (folder: string, name: string) =>
+  request(`/informative/draft/${docPath(folder, name)}`, { method: "DELETE" });

@@ -67,6 +67,32 @@ export class Controller {
     });
   }
 
+  getDraft(req, res) {
+    const { folder, name } = req.params;
+    InformativeService.getDraft(folder, name).then((r) => {
+      if (!r.error) res.json(r);
+      else res.status(500).send(r.error.message);
+    });
+  }
+
+  saveDraft(req, res) {
+    const { folder, name } = req.params;
+    InformativeService.saveDraft(folder, name, req.body).then((r) => {
+      if (!r.error) {
+        res.json({});
+        ael.info(`saved draft of ${folder ? `${folder}/` : ""}${name}`);
+      } else res.status(500).send(r.error.message);
+    });
+  }
+
+  deleteDraft(req, res) {
+    const { folder, name } = req.params;
+    InformativeService.deleteDraft(folder, name).then((r) => {
+      if (!r.error) res.json({});
+      else res.status(500).send(r.error.message);
+    });
+  }
+
   list(req, res) {
     InformativeService.getAvailableDocuments(req.params.folder).then((r) => {
       if (r && !r.error) res.json(r);

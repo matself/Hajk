@@ -1,55 +1,65 @@
-# Dokumentredigering i webbläsaren (första version)
+# Dokument med redigering i kartan (första version)
 
-Pluginen `DocumentEditor` (`apps/client/src/plugins/DocumentEditor/`) skriver samma dokument som
-Dokumenthanteraren visar (`App_Data/documents`). Den är en egen plugin, vid sidan av `DocumentHandler`.
+Pluginen `DocumentEditor` (`apps/client/src/plugins/DocumentEditor/`) visar och redigerar samma dokument som
+Dokumenthanteraren (`App_Data/documents`). Den är en egen plugin, vid sidan av `DocumentHandler`.
 
 ## Slå på den
 
 1. `"DocumentEditor"` ska finnas i `availableTools` i `appConfig.json`.
-2. Lägg till verktyget i kartans fil, under `tools` (Admin har inget formulär för det ännu):
+2. Lägg till verktyget i kartans fil, under `tools` (Admin har inget formulär för det ännu). `target` måste anges,
+   och `document` är det dokument som läsarna av kartan ser:
 
    ```json
-   { "type": "documenteditor", "index": 0, "options": { "target": "toolbar" } }
+   {
+     "type": "documenteditor",
+     "index": 0,
+     "options": {
+       "target": "toolbar",
+       "document": "exempeldokument",
+       "title": "Dokument",
+       "visibleAtStart": false
+     }
+   }
    ```
 
 Lokalt ska `mapserviceBase` vara `/api/v2`. Sessionskakan för admin skickas bara när klienten och API:t har samma
 adress, och utvecklingsservern skickar därför `/api` vidare till port 3002.
 
-## Text och karta
+## Vyn
 
-Editorn öppnas som ett fönster på halva skärmen, med kartan bredvid. Fönstret går att flytta och ändra storlek på.
+Dokumentet står i en panel till vänster och kartan krymper till resten av skärmen. Panelens bredd går att dra eller
+ändra med piltangenterna. På en smal skärm ligger panelen över kartans nedre del.
 
-- Kartan är den vanliga, så lager tänds och släcks som vanligt.
-- **Länka kartvyn** gör en kartlänk av det som syns bredvid fönstret (läge, zoom och tända lager) på den markerade
-  texten, eller som texten _Visa i kartan_.
-- Ett klick på en kartlänk i texten visar den i kartan.
-- När ett kapitel öppnas visar kartan kapitlets första kartlänk.
+Läsare och skrivare ser samma text. **Kartan följer texten** gör att kartan visar kartlänken i det kapitel man
+läser, eller i kapitlet ovanför. Det är påslaget vid läsning och avslaget vid redigering.
 
-Ett nytt dokument kopplas till den karta som är öppen.
+## Redigera, utkast och publicera
 
-## Behörighet
-
-Samma regler som för Admin: lösenordet i `ADMIN_PASSWORD_HASH`, eller AD-grupperna i
+**Redigera** kräver samma behörighet som Admin: lösenordet i `ADMIN_PASSWORD_HASH`, eller AD-grupperna i
 `RESTRICT_ADMIN_ACCESS_TO_AD_GROUPS`. Utan någondera är skrivning öppen för alla, precis som i Admin.
-Verktygsknappen syns för alla som ser kartan (om den inte begränsas med `visibleForGroups`), men dokumentlistan
-och sparandet är skyddade.
+
+- **Spara utkast** sparar i `App_Data/document-drafts`. Läsarna ser det inte.
+- **Publicera** ersätter det publicerade dokumentet och tar bort utkastet. Har det publicerade ändrats sedan
+  utkastet påbörjades får man en fråga först.
+- **Släng utkast** går tillbaka till det publicerade.
+- **Länka kartvyn** gör en kartlänk av det kartan visar (läge, zoom och tända lager).
+
+Det finns ett utkast per dokument, gemensamt för alla som redigerar.
 
 ## Klistra in och stilsätta
 
-Fet, kursiv, understruken, mellanrubriker, listor, faktarutor, webblänkar och kartlänkar. Det som läsvyn
-inte kan visa (färger, typsnitt, tabeller) tas bort vid inklistring; tabellers text blir vanliga stycken.
-Bilder som pekar på filer på den egna datorn (vanligt från Word) tas också bort.
+Fet, kursiv, understruken, mellanrubriker, listor, faktarutor, webblänkar och kartlänkar. Färger, typsnitt och
+tabeller tas bort vid inklistring; tabellers text blir vanliga stycken. Bilder som pekar på filer på den egna
+datorn (vanligt från Word) tas också bort.
 
-## Befintliga dokument
-
-Kapitel som inte ändras sparas oförändrade. Om editorn inte kan bevara allt i ett kapitel öppnas det låst
-med en varning.
+Kapitel som inte ändras sparas oförändrade. Kan editorn inte bevara allt i ett kapitel visas det som det är sparat,
+och måste låsas upp för att redigeras.
 
 ## Saknas ännu
 
 - Uppladdning och infogning av bilder, video och ljud.
-- Dokumentlänkar, svävartext, nyckelord och inställningar för faktarutor.
-- Koppling mellan kapitel och enskilda objekt i kartan (markering, och länkar från kartan till texten).
-- Att kartan följer med när man bläddrar i texten.
-- Skydd mot att två personer skriver över varandras ändringar.
-- Dokument större än `REQUEST_LIMIT` (förval 100 kB) kan inte sparas.
+- Dokumentlänkar, svävartext, nyckelord och inställningar för faktarutor. Hopfällbara faktarutor visas utfällda.
+- Sökning, utskrift och PDF.
+- Koppling till enskilda objekt i kartan.
+- Skydd mot att två personer skriver över varandras utkast.
+- Dokument eller utkast större än `REQUEST_LIMIT` (förval 100 kB) kan inte sparas.

@@ -1,11 +1,7 @@
-import { useState } from "react";
-import { generateHTML, generateJSON } from "@tiptap/core";
-import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
+import { useEditorState } from "@tiptap/react";
 import type { Editor } from "@tiptap/react";
-import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import { cleanHtml, extensions, losesContent } from "./extensions";
 
 type Command = [label: string, title: string, active: string, run: () => void];
 
@@ -57,7 +53,8 @@ const linkToView = (editor: Editor, link: string) => {
   }
 };
 
-function Toolbar({
+/** Formats the chapter that has the cursor. */
+export default function Toolbar({
   editor,
   currentLink,
 }: {
@@ -123,7 +120,7 @@ function Toolbar({
     <Box
       role="toolbar"
       aria-label="Textformatering"
-      sx={{ display: "flex", flexWrap: "wrap", gap: 0.5, mb: 1 }}
+      sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}
     >
       {commands.map(([label, title, active, run]) => (
         <Button
@@ -133,92 +130,13 @@ function Toolbar({
           aria-label={title}
           aria-pressed={active ? isActive(active) : undefined}
           variant={isActive(active) ? "contained" : "outlined"}
+          // Keep the cursor in the text.
+          onMouseDown={(e) => e.preventDefault()}
           onClick={run}
         >
           {label}
         </Button>
       ))}
     </Box>
-  );
-}
-
-interface Props {
-  html: string;
-  onChange: (html: string) => void;
-  currentLink: () => string;
-  onShowMap: (link: string) => void;
-}
-
-/** Mount with a `key` per chapter: `html` is only read on mount. */
-export default function ChapterEditor({
-  html,
-  onChange,
-  currentLink,
-  onShowMap,
-}: Props) {
-  const [locked, setLocked] = useState(() => {
-    const roundTrip = generateHTML(generateJSON(html, extensions), extensions);
-    return losesContent(html, cleanHtml(roundTrip));
-  });
-  const editor = useEditor({
-    extensions,
-    content: html,
-    editable: !locked,
-    editorProps: {
-      attributes: { "aria-label": "Kapiteltext", class: "chapter-text" },
-    },
-    onUpdate: ({ editor }) =>
-      onChange(editor.isEmpty ? "" : cleanHtml(editor.getHTML())),
-  });
-
-  if (!editor) return null;
-
-  return (
-    <>
-      {locked ? (
-        <Alert
-          severity="warning"
-          sx={{ mb: 1 }}
-          action={
-            <Button
-              color="inherit"
-              onClick={() => {
-                editor.setEditable(true);
-                setLocked(false);
-              }}
-            >
-              Redigera ändå
-            </Button>
-          }
-        >
-          Kapitlet har innehåll som editorn inte kan bevara fullt ut. Om du
-          redigerar och sparar kan det försvinna.
-        </Alert>
-      ) : (
-        <Toolbar editor={editor} currentLink={currentLink} />
-      )}
-      <Box
-        onClickCapture={(event) => {
-          const link = (event.target as HTMLElement)
-            .closest("a[data-maplink]")
-            ?.getAttribute("data-maplink");
-          if (link) {
-            event.preventDefault();
-            onShowMap(link);
-          }
-        }}
-        sx={{
-          border: 1,
-          borderColor: "divider",
-          borderRadius: 1,
-          "& .chapter-text": { minHeight: 300, p: 2, outline: "none" },
-          "& .chapter-text:focus-visible": { boxShadow: "0 0 0 2px #1976d2" },
-          "& blockquote": { bgcolor: "action.hover", m: 0, p: 2 },
-          "& img, & iframe, & video": { maxWidth: "100%" },
-        }}
-      >
-        <EditorContent editor={editor} />
-      </Box>
-    </>
   );
 }

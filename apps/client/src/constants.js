@@ -12,6 +12,7 @@ export const AVAILABLE_TOOLS = [
   "Buffer",
   "Collector",
   "Coordinates",
+  "DocumentEditor",
   "DocumentHandler",
   "Dummy",
   "Edit",

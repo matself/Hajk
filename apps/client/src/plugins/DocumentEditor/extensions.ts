@@ -4,20 +4,45 @@ import StarterKit from "@tiptap/starter-kit";
 
 const UNSAFE_URL = /^\s*(javascript|vbscript|data:text)/i;
 
-/** Parses stored markup without running it, and drops script hooks. */
-function toSafeElement(html: string) {
+/** Parses stored markup without running it, and drops everything scripted. */
+export function sanitize(html: string) {
   const template = document.createElement("template");
   template.innerHTML = html;
-  const element = template.content.firstElementChild as HTMLElement;
-  for (const el of [element, ...element.querySelectorAll("*")]) {
+  for (const el of template.content.querySelectorAll("*")) {
+    if (/^(script|style|object|embed|link|meta|base|form)$/i.test(el.tagName)) {
+      el.remove();
+      continue;
+    }
     for (const { name, value } of [...el.attributes]) {
-      if (name.startsWith("on") || UNSAFE_URL.test(value)) {
+      if (
+        name.startsWith("on") ||
+        name === "srcdoc" ||
+        UNSAFE_URL.test(value)
+      ) {
         el.removeAttribute(name);
       }
     }
   }
-  return element;
+  return template;
 }
+
+const toSafeElement = (html: string) =>
+  sanitize(html).content.firstElementChild as HTMLElement;
+
+/** Uploaded media is stored as "../Upload/…", relative to the map service. */
+export function resolveMedia(root: Element, base: string) {
+  for (const el of [root, ...root.querySelectorAll("[src]")]) {
+    const src = el.getAttribute("src");
+    if (src?.startsWith("../")) {
+      el.setAttribute("src", src.replace("../", `${base.replace(/\/$/, "")}/`));
+    }
+  }
+}
+
+let mediaBase = "";
+export const setMediaBase = (base: string) => {
+  mediaBase = base;
+};
 
 // Images, video, audio and iframes carry settings in data-* attributes that the
 // map client reads. They are kept exactly as stored, as indivisible blocks.
@@ -40,7 +65,15 @@ const preserved = (name: string, inline: boolean, selectors: string[]) =>
           return { html: element.outerHTML };
         },
       })),
+    // Saved as stored; only what is shown on screen gets full addresses.
     renderHTML: ({ node }) => toSafeElement(node.attrs.html),
+    addNodeView:
+      () =>
+      ({ node }) => {
+        const dom = toSafeElement(node.attrs.html);
+        resolveMedia(dom, mediaBase);
+        return { dom };
+      },
   });
 
 const keep = (names: string[]) =>
@@ -58,6 +91,18 @@ const keep = (names: string[]) =>
 
 /** "Faktaruta" in Hajk: a blockquote with colour and accordion settings. */
 const FactBox = Blockquote.extend({
+  // Colours are stored in data-* attributes; show them on screen only.
+  addNodeView:
+    () =>
+    ({ node }) => {
+      const dom = document.createElement("blockquote");
+      for (const [name, value] of Object.entries(node.attrs)) {
+        if (value !== null) dom.setAttribute(name, String(value));
+      }
+      dom.style.backgroundColor = node.attrs["data-background-color"] ?? "";
+      dom.style.borderColor = node.attrs["data-divider-color"] ?? "";
+      return { dom, contentDOM: dom };
+    },
   addAttributes: () =>
     keep([
       "data-text-section",
@@ -85,11 +130,15 @@ const HajkLink = Mark.create({
       "rel",
     ]),
   parseHTML: () => [{ tag: "a" }, { tag: "abbr[data-hover]" }],
-  renderHTML: ({ HTMLAttributes }) => [
-    HTMLAttributes["data-hover"] && !HTMLAttributes.href ? "abbr" : "a",
-    mergeAttributes(HTMLAttributes),
-    0,
-  ],
+  renderHTML: ({ HTMLAttributes }) => {
+    const attributes = mergeAttributes(HTMLAttributes);
+    if (UNSAFE_URL.test(attributes.href ?? "")) delete attributes.href;
+    return [
+      attributes["data-hover"] && !attributes.href ? "abbr" : "a",
+      attributes,
+      0,
+    ];
+  },
 });
 
 export const extensions = [
