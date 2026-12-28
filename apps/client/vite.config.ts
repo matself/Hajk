@@ -11,6 +11,9 @@ export default defineConfig({
   server: {
     port: 3000,
     open: false,
+    // The document editor (dokument.html) needs the API on its own origin,
+    // otherwise the admin session cookie isn't sent.
+    proxy: { "/api": "http://localhost:3002" },
   },
   resolve: {
     alias: {
@@ -27,6 +30,10 @@ export default defineConfig({
     assetsDir: "static",
     sourcemap: false,
     rollupOptions: {
+      input: {
+        main: path.resolve(__dirname, "./index.html"),
+        dokument: path.resolve(__dirname, "./dokument.html"),
+      },
       output: {
         manualChunks: {
           "app-core": ["./src/components/App.jsx"],
