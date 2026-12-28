@@ -1,10 +1,16 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
-import { ApiError, listDocuments, loadDocument, saveDocument } from "./api";
+import {
+  ApiError,
+  listDocuments,
+  loadDocument,
+  saveDocument,
+  setApiBase,
+} from "./api";
 import {
   getChapter,
   moveChapter,
@@ -17,6 +23,8 @@ import {
 } from "./chapters";
 import ChapterEditor from "./ChapterEditor";
 import ChapterTree from "./ChapterTree";
+import type OlMap from "ol/Map";
+import { currentLink, showLink, type HajkApp } from "./mapLink";
 import DocumentPicker, { type DocumentRef } from "./DocumentPicker";
 import Login from "./Login";
 
@@ -28,7 +36,16 @@ const describe = (error: unknown) => {
   return `Åtgärden misslyckades${status ? ` (HTTP ${status})` : ""}.`;
 };
 
-export default function App() {
+interface Props {
+  app: HajkApp;
+  map: OlMap;
+  /** Set by BaseWindowPlugin. */
+  windowVisible?: boolean;
+}
+
+export default function DocumentEditorView({ app, map, windowVisible }: Props) {
+  setApiBase(app.config.appConfig.mapserviceBase);
+
   const [access, setAccess] = useState<"checking" | "login" | "ok">("checking");
   const [ref, setRef] = useState<DocumentRef>({ folder: "", name: "" });
   const [doc, setDoc] = useState<HajkDocument | null>(null);
@@ -37,6 +54,9 @@ export default function App() {
   const [version, setVersion] = useState(0);
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string }>();
+
+  const panel = useRef<HTMLDivElement>(null);
+  const shown = useRef("");
 
   const onError = useCallback((error: unknown) => {
     // An expired session while editing keeps the unsaved text on screen.
@@ -54,7 +74,18 @@ export default function App() {
     );
   }, [onError]);
 
-  useEffect(checkAccess, [checkAccess]);
+  // Not until the window is opened: most visitors never use the editor.
+  const started = useRef(false);
+  useEffect(() => {
+    if (!windowVisible || started.current) return;
+    started.current = true;
+    checkAccess();
+  }, [windowVisible, checkAccess]);
+
+  const show = useCallback(
+    (link: string) => showLink(app, map, panel.current, link),
+    [app, map]
+  );
 
   useEffect(() => {
     if (!dirty) return;
@@ -62,6 +93,20 @@ export default function App() {
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
+
+  // The map follows the text: show the chapter's first map link when the
+  // chapter is opened.
+  useEffect(() => {
+    const key = `${version}-${selected.join(".")}`;
+    const chapter = doc && getChapter(doc.chapters, selected);
+    if (!chapter || shown.current === key) return;
+    shown.current = key;
+    const link = new DOMParser()
+      .parseFromString(chapter.html, "text/html")
+      .querySelector("a[data-maplink]")
+      ?.getAttribute("data-maplink");
+    if (link) show(link);
+  }, [doc, selected, version, show]);
 
   const open = (next: DocumentRef) => {
     if (dirty && !window.confirm("Släng ändringar som inte är sparade?"))
@@ -99,8 +144,6 @@ export default function App() {
     }, onError);
   };
 
-  if (access === "checking") return null;
-
   const chapter = doc ? getChapter(doc.chapters, selected) : undefined;
   const siblingPath = selected.slice(0, -1);
   const index = selected[selected.length - 1];
@@ -109,7 +152,14 @@ export default function App() {
     <>
       {access === "login" && <Login onDone={checkAccess} />}
       {/* Hidden rather than unmounted, so that logging in again loses nothing. */}
-      <Box sx={{ display: access === "ok" ? "block" : "none", p: 2 }}>
+      <Box
+        ref={panel}
+        sx={{
+          display: access === "ok" ? "block" : "none",
+          // Window turns text selection off, which an editor can't do without.
+          userSelect: "text",
+        }}
+      >
         <Stack
           direction="row"
           spacing={1}
@@ -119,6 +169,7 @@ export default function App() {
           <DocumentPicker
             key={access}
             value={ref}
+            map={app.config.activeMap}
             onChange={open}
             onError={onError}
           />
@@ -132,7 +183,7 @@ export default function App() {
           </Alert>
         )}
         {doc && (
-          <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
+          <Stack direction="column" spacing={2}>
             <Box
               component="nav"
               aria-label="Kapitel"
@@ -225,6 +276,8 @@ export default function App() {
                   onChange={(html) =>
                     change(updateChapter(doc.chapters, selected, { html }))
                   }
+                  currentLink={() => currentLink(app, map, panel.current)}
+                  onShowMap={show}
                 />
               </Box>
             )}

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import Button from "@mui/material/Button";
 import MenuItem from "@mui/material/MenuItem";
 import TextField from "@mui/material/TextField";
-import { createDocument, listDocuments, listFolders, listMaps } from "./api";
+import { createDocument, listDocuments, listFolders } from "./api";
 
 export interface DocumentRef {
   folder: string;
@@ -11,21 +11,24 @@ export interface DocumentRef {
 
 interface Props {
   value: DocumentRef;
+  map: string;
   onChange: (value: DocumentRef) => void;
   onError: (error: unknown) => void;
 }
 
-export default function DocumentPicker({ value, onChange, onError }: Props) {
+export default function DocumentPicker({
+  value,
+  map,
+  onChange,
+  onError,
+}: Props) {
   const [folders, setFolders] = useState<string[]>([]);
-  const [maps, setMaps] = useState<string[]>([]);
   const [names, setNames] = useState<string[]>([]);
   const [newName, setNewName] = useState("");
-  const [map, setMap] = useState("");
   const { folder, name } = value;
 
   useEffect(() => {
     listFolders().then(setFolders, onError);
-    listMaps().then(setMaps, onError);
   }, [onError]);
 
   useEffect(() => {
@@ -79,10 +82,9 @@ export default function DocumentPicker({ value, onChange, onError }: Props) {
           newName !== "" && !validName ? "A-Z, 0-9, _ och ledigt namn" : ""
         }
       />
-      {newName !== "" && select("Karta", map, maps, setMap)}
       {newName !== "" && (
         <Button
-          disabled={!validName || !map}
+          disabled={!validName}
           onClick={() =>
             createDocument(folder, newName, map).then(() => {
               onChange({ folder, name: newName });

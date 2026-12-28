@@ -40,7 +40,30 @@ const promptLink = (editor: Editor, kind: "data-link" | "data-maplink") => {
   chain.setMark("link", { href: value, [kind]: value, target: "_blank" }).run();
 };
 
-function Toolbar({ editor }: { editor: Editor }) {
+/** Links the selection, or a new phrase, to what the map shows. */
+const linkToView = (editor: Editor, link: string) => {
+  const attrs = { href: link, "data-maplink": link, target: "_blank" };
+  const chain = editor.chain().focus();
+  if (editor.state.selection.empty && !editor.isActive("link")) {
+    chain
+      .insertContent({
+        type: "text",
+        text: "Visa i kartan",
+        marks: [{ type: "link", attrs }],
+      })
+      .run();
+  } else {
+    chain.extendMarkRange("link").setMark("link", attrs).run();
+  }
+};
+
+function Toolbar({
+  editor,
+  currentLink,
+}: {
+  editor: Editor;
+  currentLink: () => string;
+}) {
   useEditorState({
     editor,
     selector: ({ transactionNumber }) => transactionNumber,
@@ -82,6 +105,12 @@ function Toolbar({ editor }: { editor: Editor }) {
     ],
     ["Webblänk", "Webblänk", "", () => promptLink(editor, "data-link")],
     ["Kartlänk", "Kartlänk", "", () => promptLink(editor, "data-maplink")],
+    [
+      "Länka kartvyn",
+      "Länka till det som kartan visar nu",
+      "",
+      () => linkToView(editor, currentLink()),
+    ],
     ["Ångra", "Ångra", "", () => chain().undo().run()],
     ["Gör om", "Gör om", "", () => chain().redo().run()],
   ];
@@ -116,10 +145,17 @@ function Toolbar({ editor }: { editor: Editor }) {
 interface Props {
   html: string;
   onChange: (html: string) => void;
+  currentLink: () => string;
+  onShowMap: (link: string) => void;
 }
 
 /** Mount with a `key` per chapter: `html` is only read on mount. */
-export default function ChapterEditor({ html, onChange }: Props) {
+export default function ChapterEditor({
+  html,
+  onChange,
+  currentLink,
+  onShowMap,
+}: Props) {
   const [locked, setLocked] = useState(() => {
     const roundTrip = generateHTML(generateJSON(html, extensions), extensions);
     return losesContent(html, cleanHtml(roundTrip));
@@ -159,9 +195,18 @@ export default function ChapterEditor({ html, onChange }: Props) {
           redigerar och sparar kan det försvinna.
         </Alert>
       ) : (
-        <Toolbar editor={editor} />
+        <Toolbar editor={editor} currentLink={currentLink} />
       )}
       <Box
+        onClickCapture={(event) => {
+          const link = (event.target as HTMLElement)
+            .closest("a[data-maplink]")
+            ?.getAttribute("data-maplink");
+          if (link) {
+            event.preventDefault();
+            onShowMap(link);
+          }
+        }}
         sx={{
           border: 1,
           borderColor: "divider",

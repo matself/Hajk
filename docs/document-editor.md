@@ -1,23 +1,38 @@
 # Dokumentredigering i webbläsaren (första version)
 
-Editorn finns på `dokument.html` i klienten och arbetar mot samma dokument som Dokumenthanteraren
-(`App_Data/documents`). Källkoden ligger i `apps/client/src/documenteditor/`.
+Pluginen `DocumentEditor` (`apps/client/src/plugins/DocumentEditor/`) skriver samma dokument som
+Dokumenthanteraren visar (`App_Data/documents`). Den är en egen plugin, vid sidan av `DocumentHandler`.
 
-## Köra lokalt
+## Slå på den
 
-1. Starta backend (`npm run dev` i `apps/backend`).
-2. Starta klienten (`npm run dev` i `apps/client`).
-3. Öppna <http://localhost:3000/dokument.html>.
+1. `"DocumentEditor"` ska finnas i `availableTools` i `appConfig.json`.
+2. Lägg till verktyget i kartans fil, under `tools` (Admin har inget formulär för det ännu):
 
-`mapserviceBase` i `appConfig.json` ska vara tom eller relativ (`/api/v2`) när admin skyddas med lösenord.
-Sessionskakan skickas bara när editorn och API:t har samma adress. Utvecklingsservern skickar därför `/api`
-vidare till port 3002. I drift läggs klienten på samma server som backend.
+   ```json
+   { "type": "documenteditor", "index": 0, "options": { "target": "toolbar" } }
+   ```
+
+Lokalt ska `mapserviceBase` vara `/api/v2`. Sessionskakan för admin skickas bara när klienten och API:t har samma
+adress, och utvecklingsservern skickar därför `/api` vidare till port 3002.
+
+## Text och karta
+
+Editorn öppnas som ett fönster på halva skärmen, med kartan bredvid. Fönstret går att flytta och ändra storlek på.
+
+- Kartan är den vanliga, så lager tänds och släcks som vanligt.
+- **Länka kartvyn** gör en kartlänk av det som syns bredvid fönstret (läge, zoom och tända lager) på den markerade
+  texten, eller som texten _Visa i kartan_.
+- Ett klick på en kartlänk i texten visar den i kartan.
+- När ett kapitel öppnas visar kartan kapitlets första kartlänk.
+
+Ett nytt dokument kopplas till den karta som är öppen.
 
 ## Behörighet
 
 Samma regler som för Admin: lösenordet i `ADMIN_PASSWORD_HASH`, eller AD-grupperna i
 `RESTRICT_ADMIN_ACCESS_TO_AD_GROUPS`. Utan någondera är skrivning öppen för alla, precis som i Admin.
-Själva sidan går att öppna för vem som helst, men dokumentlistan och sparandet är skyddade.
+Verktygsknappen syns för alla som ser kartan (om den inte begränsas med `visibleForGroups`), men dokumentlistan
+och sparandet är skyddade.
 
 ## Klistra in och stilsätta
 
@@ -34,6 +49,7 @@ med en varning.
 
 - Uppladdning och infogning av bilder, video och ljud.
 - Dokumentlänkar, svävartext, nyckelord och inställningar för faktarutor.
-- Koppling mellan kapitel och objekt i kartan, och förhandsvisning bredvid kartan.
+- Koppling mellan kapitel och enskilda objekt i kartan (markering, och länkar från kartan till texten).
+- Att kartan följer med när man bläddrar i texten.
 - Skydd mot att två personer skriver över varandras ändringar.
 - Dokument större än `REQUEST_LIMIT` (förval 100 kB) kan inte sparas.

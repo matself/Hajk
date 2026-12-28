@@ -1,3 +1,4 @@
+import { hfetch } from "../../utils/FetchWrapper";
 import type { HajkDocument } from "./chapters";
 
 export class ApiError extends Error {
@@ -6,18 +7,14 @@ export class ApiError extends Error {
   }
 }
 
-let base: Promise<string> | undefined;
+let base = "";
 
-// Same setting as the map client. The admin session cookie is only sent when the
-// editor and the API share an origin, so fall back to a relative path.
-const apiBase = () =>
-  (base ??= fetch("appConfig.json")
-    .then((r) => r.json())
-    .then((c) => (c.mapserviceBase || "/api/v2").replace(/\/$/, ""))
-    .catch(() => "/api/v2"));
+export const setApiBase = (url: string) => {
+  base = url.replace(/\/$/, "");
+};
 
 async function request(path: string, init?: RequestInit) {
-  const response = await fetch(`${await apiBase()}${path}`, init);
+  const response: Response = await hfetch(`${base}${path}`, init);
   if (!response.ok) throw new ApiError(response.status);
   return response;
 }
@@ -43,9 +40,6 @@ export const listDocuments = async (folder: string): Promise<string[]> =>
 
 export const listFolders = async (): Promise<string[]> =>
   (await request("/informative/folderlist")).json();
-
-export const listMaps = async (): Promise<string[]> =>
-  (await request("/mapconfig/list")).json();
 
 export const loadDocument = async (
   folder: string,
