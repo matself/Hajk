@@ -1,17 +1,17 @@
-# Dokument med redigering i kartan (första version)
+# MapStory: kartberättelser (första version)
 
-Pluginen `DocumentEditor` (`apps/client/src/plugins/DocumentEditor/`) visar och redigerar samma dokument som
+Pluginen `MapStory` (`apps/client/src/plugins/MapStory/`) visar och redigerar samma dokument som
 Dokumenthanteraren (`App_Data/documents`). Den är en egen plugin, vid sidan av `DocumentHandler`.
 
 ## Slå på den
 
-1. `"DocumentEditor"` ska finnas i `availableTools` i `appConfig.json`.
-2. Lägg till verktyget i kartans fil, under `tools` (Admin har inget formulär för det ännu). `target` måste anges,
-   och `document` är det dokument som läsarna av kartan ser:
+1. `"MapStory"` ska finnas i `availableTools` i `appConfig.json`.
+2. Slå på **Kartberättelse** för kartan under fliken Verktyg i Admin, välj dokument och spara. I kartans fil,
+   under `tools`, ser det ut så här. `document` är det dokument som läsarna av kartan ser:
 
    ```json
    {
-     "type": "documenteditor",
+     "type": "mapstory",
      "index": 0,
      "options": {
        "target": "toolbar",
@@ -24,6 +24,10 @@ Dokumenthanteraren (`App_Data/documents`). Den är en egen plugin, vid sidan av 
 
 Lokalt ska `mapserviceBase` vara `/api/v2`. Sessionskakan för admin skickas bara när klienten och API:t har samma
 adress, och utvecklingsservern skickar därför `/api` vidare till port 3002.
+
+Formuläret listar bara dokument som tillhör kartan (dokumentets fält `map`). Det varnar också, kapitel för
+kapitel, om en kartlänk pekar på ett lager som inte finns i kartans lagermeny. Kontrollen görs när formuläret
+visas, inte när dokumentet publiceras i kartan.
 
 ## Vyn
 

@@ -26,7 +26,7 @@ interface Props {
   };
 }
 
-const KEY = "hajk.documenteditor.width";
+const KEY = "hajk.mapstory.width";
 const clamp = (width: number) =>
   Math.round(Math.min(window.innerWidth * 0.7, Math.max(360, width)));
 
@@ -34,8 +34,8 @@ const clamp = (width: number) =>
  * A document docked beside the map. Readers and writers share the view; the
  * latter can switch on editing.
  */
-export default function DocumentEditor({ app, map, options }: Props) {
-  const title = options.title || "Dokument";
+export default function MapStory({ app, map, options }: Props) {
+  const title = options.title || "Kartberättelse";
   const narrow = useMediaQuery("(max-width: 899px)");
   const [open, setOpen] = useState(options.visibleAtStart === true);
   // Stays mounted after closing, so that unsaved text is not lost.
