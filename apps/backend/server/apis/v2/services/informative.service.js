@@ -3,21 +3,6 @@ import path from "path";
 import log4js from "log4js";
 const logger = log4js.getLogger("service.informative.v2");
 
-// Drafts are kept outside "documents", so that the public load endpoint and
-// the document and folder lists never see them.
-function draftPath(folder, name) {
-  for (const part of [folder, name].filter(Boolean)) {
-    if (/[/\\]|^\./.test(part)) throw new Error(`Invalid name: ${part}`);
-  }
-  return path.join(
-    process.cwd(),
-    "App_Data",
-    "document-drafts",
-    folder,
-    `${name}.json`
-  );
-}
-
 class InformativeService {
   constructor() {
     logger.debug("Initiating InformativeService V2");
@@ -171,39 +156,6 @@ class InformativeService {
     }
   }
 
-  async getDraft(folder = "", name) {
-    try {
-      const text = await fs.promises.readFile(draftPath(folder, name), "utf-8");
-      return { draft: JSON.parse(text) };
-    } catch (error) {
-      if (error.code === "ENOENT") return { draft: null };
-      logger.error(`Error reading draft of "${name}": ${error.message}`);
-      return { error };
-    }
-  }
-
-  async saveDraft(folder = "", name, body) {
-    try {
-      const file = draftPath(folder, name);
-      await fs.promises.mkdir(path.dirname(file), { recursive: true });
-      await fs.promises.writeFile(file, JSON.stringify(body, null, 2));
-      return {};
-    } catch (error) {
-      logger.error(`Error saving draft of "${name}": ${error.message}`);
-      return { error };
-    }
-  }
-
-  async deleteDraft(folder = "", name) {
-    try {
-      await fs.promises.rm(draftPath(folder, name), { force: true });
-      return {};
-    } catch (error) {
-      logger.error(`Error deleting draft of "${name}": ${error.message}`);
-      return { error };
-    }
-  }
-
   /**
    * @summary Delete file
    *
@@ -226,8 +178,6 @@ class InformativeService {
 
       // Attempt to delete the specified file
       await fs.promises.unlink(pathToFile);
-      // A draft must not outlive its document
-      await this.deleteDraft(folder, file.slice(0, -".json".length));
 
       // Return an empty object on success
       return {};

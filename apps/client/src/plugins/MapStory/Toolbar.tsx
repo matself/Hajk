@@ -1,66 +1,87 @@
+import { useRef, useState } from "react";
 import { useEditorState } from "@tiptap/react";
+import { Selection } from "@tiptap/pm/state";
 import type { Editor } from "@tiptap/react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import { uploadImage } from "./api";
+import { resizeImage } from "./resizeImage";
+import type { View } from "./view";
 
 type Command = [label: string, title: string, active: string, run: () => void];
 
-const promptLink = (editor: Editor, kind: "data-link" | "data-maplink") => {
-  const current = editor.getAttributes("link")[kind] ?? "";
+const webLink = (editor: Editor) => {
   const url = window.prompt(
-    kind === "data-maplink"
-      ? "Klistra in en kartlänk (från Dela-verktyget). Tomt tar bort länken."
-      : "Webbadress. Tomt tar bort länken.",
-    current
+    "Webbadress. Tomt tar bort länken.",
+    editor.getAttributes("link").href ?? ""
   );
   if (url === null) return;
   const chain = editor.chain().focus().extendMarkRange("link");
-  if (!url.trim()) {
-    chain.unsetMark("link").run();
-    return;
-  }
-  if (!/^(https?:|mailto:|\/|#)/i.test(url.trim())) {
-    window.alert(
-      "Adressen ska börja med https://, http://, mailto:, / eller #"
-    );
-    return;
-  }
-  let value = url.trim();
-  // A map link has to keep the document window open, as in Admin.
-  if (kind === "data-maplink" && value.includes("#")) {
-    const [start, hash] = value.split("#");
-    const params = new URLSearchParams(hash);
-    params.set("p", "documentviewer");
-    value = `${start}#${params}`;
-  }
-  chain.setMark("link", { href: value, [kind]: value, target: "_blank" }).run();
+  if (!url.trim()) chain.unsetLink().run();
+  else if (!/^(https?:|mailto:)/i.test(url.trim())) {
+    window.alert("Adressen ska börja med https://, http:// eller mailto:");
+  } else chain.setLink({ href: url.trim() }).run();
 };
 
 /** Links the selection, or a new phrase, to what the map shows. */
-const linkToView = (editor: Editor, link: string) => {
-  const attrs = { href: link, "data-maplink": link, target: "_blank" };
+const viewLink = (editor: Editor, view: View) => {
+  const attrs = { view: JSON.stringify(view) };
   const chain = editor.chain().focus();
-  if (editor.state.selection.empty && !editor.isActive("link")) {
+  if (editor.isActive("viewLink")) {
+    chain.extendMarkRange("viewLink").unsetMark("viewLink").run();
+  } else if (editor.state.selection.empty) {
     chain
       .insertContent({
         type: "text",
         text: "Visa i kartan",
-        marks: [{ type: "link", attrs }],
+        marks: [{ type: "viewLink", attrs }],
       })
       .run();
   } else {
-    chain.extendMarkRange("link").setMark("link", attrs).run();
+    chain.setMark("viewLink", attrs).run();
   }
 };
 
 /** Formats the chapter that has the cursor. */
 export default function Toolbar({
   editor,
-  currentLink,
+  currentView,
+  story,
+  onError,
 }: {
   editor: Editor;
-  currentLink: () => string;
+  currentView: () => View;
+  story: string;
+  onError: (error: unknown) => void;
 }) {
+  const picker = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const addImage = async (file: File) => {
+    setUploading(true);
+    try {
+      const path = await uploadImage(story, await resizeImage(file));
+      editor
+        .chain()
+        .focus()
+        .insertContent({ type: "storyImage", attrs: { file: path } })
+        .command(({ tr, state }) => {
+          // Room to go on writing, also when the image ends the chapter.
+          if (tr.doc.lastChild?.type.name === "storyImage") {
+            tr.insert(
+              tr.doc.content.size,
+              state.schema.nodes.paragraph.create()
+            );
+            tr.setSelection(Selection.atEnd(tr.doc));
+          }
+          return true;
+        })
+        .run();
+    } catch (error) {
+      onError(error);
+    } finally {
+      setUploading(false);
+    }
+  };
   useEditorState({
     editor,
     selector: ({ transactionNumber }) => transactionNumber,
@@ -70,15 +91,12 @@ export default function Toolbar({
     ["F", "Fet", "bold", () => chain().toggleBold().run()],
     ["K", "Kursiv", "italic", () => chain().toggleItalic().run()],
     ["U", "Understruken", "underline", () => chain().toggleUnderline().run()],
-    ["Brödtext", "Brödtext", "paragraph", () => chain().setParagraph().run()],
-    ...([2, 3, 4] as const).map(
-      (level): Command => [
-        `R${level - 1}`,
-        `Mellanrubrik ${level - 1}`,
-        `heading${level}`,
-        () => chain().toggleHeading({ level }).run(),
-      ]
-    ),
+    [
+      "Rubrik",
+      "Mellanrubrik",
+      "heading",
+      () => chain().toggleHeading({ level: 3 }).run(),
+    ],
     [
       "• Lista",
       "Punktlista",
@@ -95,26 +113,18 @@ export default function Toolbar({
       "Faktaruta",
       "Faktaruta",
       "blockquote",
-      () =>
-        editor.isActive("blockquote")
-          ? chain().lift("blockquote").run()
-          : chain().wrapIn("blockquote", { "data-text-section": "" }).run(),
+      () => chain().toggleBlockquote().run(),
     ],
-    ["Webblänk", "Webblänk", "", () => promptLink(editor, "data-link")],
-    ["Kartlänk", "Kartlänk", "", () => promptLink(editor, "data-maplink")],
+    ["Webblänk", "Webblänk", "link", () => webLink(editor)],
     [
-      "Länka kartvyn",
-      "Länka till det som kartan visar nu",
-      "",
-      () => linkToView(editor, currentLink()),
+      "Länka vyn",
+      "Länka texten till det kartan visar nu. På en länk: ta bort den.",
+      "viewLink",
+      () => viewLink(editor, currentView()),
     ],
     ["Ångra", "Ångra", "", () => chain().undo().run()],
     ["Gör om", "Gör om", "", () => chain().redo().run()],
   ];
-  const isActive = (name: string) =>
-    name.startsWith("heading")
-      ? editor.isActive("heading", { level: Number(name.slice(-1)) })
-      : name !== "" && editor.isActive(name);
 
   return (
     <Box
@@ -128,8 +138,8 @@ export default function Toolbar({
           size="small"
           title={title}
           aria-label={title}
-          aria-pressed={active ? isActive(active) : undefined}
-          variant={isActive(active) ? "contained" : "outlined"}
+          aria-pressed={active ? editor.isActive(active) : undefined}
+          variant={active && editor.isActive(active) ? "contained" : "outlined"}
           // Keep the cursor in the text.
           onMouseDown={(e) => e.preventDefault()}
           onClick={run}
@@ -137,6 +147,25 @@ export default function Toolbar({
           {label}
         </Button>
       ))}
+      <Button
+        size="small"
+        variant="outlined"
+        disabled={uploading}
+        onClick={() => picker.current?.click()}
+      >
+        {uploading ? "Laddar upp…" : "Bild"}
+      </Button>
+      <input
+        ref={picker}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (file) addImage(file);
+        }}
+      />
     </Box>
   );
 }

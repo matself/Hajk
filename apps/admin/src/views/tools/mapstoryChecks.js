@@ -1,4 +1,4 @@
-// The checks that tie a MapStory document to its map.
+// The layer check of a MapStory story against its map.
 
 export const mapName = (file) => String(file || "").replace(/\.json$/, "");
 
@@ -16,41 +16,32 @@ export function layerIdsInMap(toolConfig) {
   return ids;
 }
 
-// The layer ids a map link turns on. "_l" marks labels, and ids below zero are
-// the built-in backgrounds, which every map has.
-function layerIdsInLink(link) {
-  const params = new URLSearchParams(link.slice(link.indexOf("#") + 1));
-  const ids = (params.get("l") || "").split(",");
-  try {
-    ids.push(...Object.keys(JSON.parse(params.get("gl") || "{}")));
-  } catch (error) {
-    // A broken "gl" turns nothing on in the map either.
-  }
-  return ids
-    .map((id) => id.replace(/_l$/, ""))
-    .filter((id) => id && !id.startsWith("-"));
+// A chapter's own view and those of links in its text.
+function viewsIn(chapter) {
+  const html = new DOMParser().parseFromString(chapter.html || "", "text/html");
+  const linked = [...html.querySelectorAll("a[data-view]")].map((a) => {
+    try {
+      return JSON.parse(a.getAttribute("data-view"));
+    } catch (error) {
+      return null;
+    }
+  });
+  return [chapter.view, ...linked].filter(Boolean);
 }
 
-// One entry per chapter and missing layer.
+// One entry per chapter and missing layer. "_l" marks labels, and ids below
+// zero are the built-in backgrounds, which every map has.
 export function missingLayers(chapters, inMap) {
   const missing = new Map();
-  const walk = (chapter) => {
-    const html = new DOMParser().parseFromString(
-      chapter.html || "",
-      "text/html"
-    );
-    html.querySelectorAll("a[data-maplink]").forEach((a) => {
-      layerIdsInLink(a.getAttribute("data-maplink"))
-        .filter((id) => !inMap.has(id))
+  (chapters || []).forEach((chapter) =>
+    viewsIn(chapter).forEach((view) =>
+      [...(view.layers || []), ...Object.keys(view.groups || {})]
+        .map((id) => id.replace(/_l$/, ""))
+        .filter((id) => !id.startsWith("-") && !inMap.has(id))
         .forEach((id) =>
-          missing.set(`${chapter.headerIdentifier}|${id}`, {
-            chapter: chapter.header,
-            id,
-          })
-        );
-    });
-    (chapter.chapters || []).forEach(walk);
-  };
-  (chapters || []).forEach(walk);
+          missing.set(`${chapter.id}|${id}`, { chapter: chapter.title, id })
+        )
+    )
+  );
   return [...missing.values()];
 }

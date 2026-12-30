@@ -7,13 +7,6 @@ export default express
   .get("/load/:name", controller.getByName)
   .get("/load/:folder/:name", controller.getByName)
   .use(restrictAdmin) // All routes that follow are admin-only!
-  // Unpublished changes, never shown to readers
-  .get("/draft/:name", controller.getDraft)
-  .get("/draft/:folder/:name", controller.getDraft)
-  .put("/draft/:name", controller.saveDraft)
-  .put("/draft/:folder/:name", controller.saveDraft)
-  .delete("/draft/:name", controller.deleteDraft)
-  .delete("/draft/:folder/:name", controller.deleteDraft)
   .post("/create", controller.create)
   .put("/create", controller.create)
   .post("/createfolder", controller.createFolder)

@@ -20,13 +20,11 @@ var defaultState = {
   active: false,
   index: 0,
   title: "",
-  folder: "",
-  document: "",
+  story: "",
   visibleAtStart: false,
   visibleForGroups: [],
-  folderList: [],
-  documentList: [],
-  documents: {},
+  stories: [],
+  chapters: null,
   layerNames: {},
 };
 
@@ -44,43 +42,33 @@ class ToolOptions extends Component {
         active: true,
         index: tool.index,
         title: tool.options.title || "",
-        folder: tool.options.folder || "",
-        document: tool.options.document || "",
+        story: tool.options.story || "",
         visibleAtStart: tool.options.visibleAtStart === true,
         visibleForGroups: tool.options.visibleForGroups || [],
       });
     }
     this.props.model.getDocumentList(
-      this.props.model.get("config").url_folder_list,
-      (folderList) => this.setState({ folderList })
+      `${this.props.model.get("config").url_stories}/list`,
+      (stories) => this.setState({ stories })
     );
-    this.fetchDocuments(tool?.options.folder);
+    this.fetchStory(tool?.options.story);
     this.fetchLayerNames();
   }
 
-  // Every document is read, to know which map it belongs to.
-  fetchDocuments(folder) {
-    const url = this.props.model.get("config").url_document_list;
-    const path = folder ? `/${encodeURIComponent(folder)}` : "";
-    const load = url.replace(/list$/, "load") + path;
-    // Ignores answers for a folder that is no longer chosen.
+  fetchStory(name) {
+    // Ignores the answer for a story that is no longer chosen.
     const request = (this.request = (this.request || 0) + 1);
-    this.setState({ documentList: [], documents: {} });
-    this.props.model.getDocumentList(url + path, (documentList) => {
-      if (request !== this.request) return;
-      this.setState({ documentList });
-      documentList.forEach((name) =>
-        this.props.model.getDocumentList(
-          `${load}/${encodeURIComponent(name)}`,
-          (doc) => {
-            if (request !== this.request) return;
-            this.setState((state) => ({
-              documents: { ...state.documents, [name]: doc },
-            }));
-          }
-        )
-      );
-    });
+    this.setState({ chapters: null });
+    if (!name) return;
+    this.props.model.getDocumentList(
+      `${this.props.model.get("config").url_stories}/load/${encodeURIComponent(
+        name
+      )}`,
+      (story) => {
+        if (request === this.request)
+          this.setState({ chapters: story.chapters });
+      }
+    );
   }
 
   fetchLayerNames() {
@@ -97,30 +85,32 @@ class ToolOptions extends Component {
     );
   }
 
-  // Only documents that belong to the map being edited.
-  documentsForMap() {
+  // Only stories written for the map being edited.
+  storiesForMap() {
     const current = mapName(this.props.model.get("mapFile"));
-    return this.state.documentList.filter(
-      (name) => mapName(this.state.documents[name]?.map) === current
-    );
+    return this.state.stories
+      .filter((story) => story.map === current)
+      .map((story) => story.name);
   }
 
   renderWarnings() {
-    const doc = this.state.documents[this.state.document];
-    if (!doc) return null;
+    const { story, stories, chapters } = this.state;
     const current = mapName(this.props.model.get("mapFile"));
+    const saved = stories.find((s) => s.name === story);
+    const otherMap = saved && saved.map !== current;
     const missing = missingLayers(
-      doc.chapters,
+      chapters,
       layerIdsInMap(this.props.model.get("toolConfig"))
     );
-    const otherMap = mapName(doc.map) !== current;
     if (!otherMap && missing.length === 0) return null;
     return (
       <div className="alert alert-warning" role="alert">
-        {otherMap && <p>Dokumentet tillhör kartan {doc.map || "(ingen)"}.</p>}
+        {otherMap && (
+          <p>Berättelsen hör till kartan {saved.map} och visas inte här.</p>
+        )}
         {missing.length > 0 && (
           <div>
-            <p>Kartlänkar pekar på lager som saknas i den här kartan:</p>
+            <p>Vyer pekar på lager som saknas i den här kartan:</p>
             <ul>
               {missing.map(({ chapter, id }) => (
                 <li key={`${chapter}|${id}`}>
@@ -182,9 +172,7 @@ class ToolOptions extends Component {
           this.remove();
           this.setState({
             ...defaultState,
-            folderList: this.state.folderList,
-            documentList: this.state.documentList,
-            documents: this.state.documents,
+            stories: this.state.stories,
             layerNames: this.state.layerNames,
           });
         },
@@ -192,13 +180,10 @@ class ToolOptions extends Component {
       return;
     }
 
-    // Keep options that this form has no field for.
     const options = {
-      ...(existing && existing.options),
       target: "toolbar",
       title: this.state.title,
-      folder: this.state.folder,
-      document: this.state.document,
+      story: this.state.story,
       visibleAtStart: this.state.visibleAtStart,
       visibleForGroups: this.state.visibleForGroups
         .map((group) => group.trim())
@@ -307,40 +292,26 @@ class ToolOptions extends Component {
             />
           </div>
           <div>
-            <label htmlFor="folder">Mapp</label>
-            <select
-              id="folder"
-              name="folder"
-              className="control-fixed-width"
-              onChange={(e) => {
-                const folder = e.target.value;
-                this.setState({ folder, document: "" });
-                this.fetchDocuments(folder);
-              }}
-              value={this.state.folder}
-            >
-              <option value="">(ingen mapp)</option>
-              {this.renderOptions(this.state.folderList, this.state.folder)}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="document">
-              Dokument{" "}
+            <label htmlFor="story">
+              Berättelse{" "}
               <i
                 className="fa fa-question-circle"
                 data-toggle="tooltip"
-                title="Dokumentet som kartans läsare ser. Listan visar dokument som tillhör den här kartan."
+                title="Berättelsen som kartans läsare ser. Listan visar dem som hör till den här kartan. Nya skapas i kartan."
               />
             </label>
             <select
-              id="document"
-              name="document"
+              id="story"
+              name="story"
               className="control-fixed-width"
-              onChange={(e) => this.handleInputChange(e)}
-              value={this.state.document}
+              onChange={(e) => {
+                this.handleInputChange(e);
+                this.fetchStory(e.target.value);
+              }}
+              value={this.state.story}
             >
-              <option value="">(inget dokument)</option>
-              {this.renderOptions(this.documentsForMap(), this.state.document)}
+              <option value="">(ingen)</option>
+              {this.renderOptions(this.storiesForMap(), this.state.story)}
             </select>
           </div>
           {this.renderWarnings()}

@@ -1,5 +1,5 @@
 import { hfetch } from "../../utils/FetchWrapper";
-import type { HajkDocument } from "./chapters";
+import type { Story } from "./story";
 
 export class ApiError extends Error {
   constructor(public status: number) {
@@ -14,85 +14,68 @@ export const setApiBase = (url: string) => {
 };
 
 async function request(path: string, init?: RequestInit) {
-  const response: Response = await hfetch(`${base}${path}`, init);
+  const response: Response = await hfetch(`${base}${path}`, {
+    cache: "no-store",
+    ...init,
+  });
   if (!response.ok) throw new ApiError(response.status);
-  return response;
+  return response.json();
 }
 
-const json = (body: unknown): RequestInit => ({
-  method: "POST",
+const send = (method: string, body: unknown): RequestInit => ({
+  method,
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify(body),
 });
 
-const docPath = (folder: string, name: string) =>
-  [folder, name].filter(Boolean).map(encodeURIComponent).join("/");
+const story = (action: string, name: string) =>
+  `/stories/${action}/${encodeURIComponent(name)}`;
 
-export const login = (password: string) =>
-  request("/admin-auth/login", json({ password }));
+export const login = async (password: string) => {
+  const response: Response = await hfetch(
+    `${base}/admin-auth/login`,
+    send("POST", { password })
+  );
+  if (!response.ok) throw new ApiError(response.status);
+};
 
-export const listDocuments = async (folder: string): Promise<string[]> =>
+export const listStories = (): Promise<{ name: string; map: string }[]> =>
+  request("/stories/list");
+
+export const createStory = (name: string, map: string) =>
+  request("/stories/create", send("POST", { name, map }));
+
+export const loadStory = (name: string): Promise<Story> =>
+  request(story("load", name));
+
+export const saveStory = (name: string, content: Story) =>
+  request(story("save", name), send("PUT", content));
+
+/** Where an uploaded image is served. */
+export const imageUrl = (file: string) =>
+  /^stories\/[\w-]+\/[\w-]+\.jpg$/.test(file) ? `${base}/Upload/${file}` : "";
+
+export const uploadImage = async (name: string, image: Blob) =>
   (
-    await request(
-      `/informative/list${folder ? `/${encodeURIComponent(folder)}` : ""}`
-    )
-  ).json();
-
-export const listFolders = async (): Promise<string[]> =>
-  (await request("/informative/folderlist")).json();
-
-export const loadDocument = async (
-  folder: string,
-  name: string
-): Promise<HajkDocument> =>
-  (
-    await request(`/informative/load/${docPath(folder, name)}`, {
-      cache: "no-store",
+    await request(story("image", name), {
+      method: "POST",
+      headers: { "Content-Type": "image/jpeg" },
+      body: image,
     })
-  ).json();
+  ).file as string;
 
-export const saveDocument = (folder: string, name: string, doc: HajkDocument) =>
-  request(`/informative/save/${docPath(folder, name)}`, {
-    ...json(doc),
-    method: "PUT",
-  });
-
-export const createDocument = (
-  folderName: string,
-  documentName: string,
-  mapName: string
-) =>
-  // The create endpoint expects JSON sent as plain text.
-  request("/informative/create", {
-    method: "POST",
-    headers: { "Content-Type": "text/plain" },
-    body: JSON.stringify({ documentName, mapName, folderName }),
-  });
-
-/** A saved but unpublished version of a document. */
+/** A saved but unpublished version of a story. */
 export interface Draft {
   /** Fingerprint of the published version that the draft started from. */
   base: string;
-  document: HajkDocument;
+  story: Story;
 }
 
-export const loadDraft = async (
-  folder: string,
-  name: string
-): Promise<Draft | null> =>
-  (
-    await (
-      await request(`/informative/draft/${docPath(folder, name)}`, {
-        cache: "no-store",
-      })
-    ).json()
-  ).draft;
+export const loadDraft = async (name: string): Promise<Draft | null> =>
+  (await request(story("draft", name))).draft;
 
-export const saveDraft = (folder: string, name: string, draft: Draft) =>
-  request(`/informative/draft/${docPath(folder, name)}`, {
-    ...json(draft),
-    method: "PUT",
-  });
+export const saveDraft = (name: string, draft: Draft) =>
+  request(story("draft", name), send("PUT", draft));
 
-export const deleteDraft = (folder: string, name: string) =>
-  request(`/informative/draft/${docPath(folder, name)}`, { method: "DELETE" });
+export const deleteDraft = (name: string) =>
+  request(story("draft", name), { method: "DELETE" });

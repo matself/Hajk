@@ -11,17 +11,16 @@ import ListItemText from "@mui/material/ListItemText";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import DocumentView from "./DocumentView";
-import type { HajkApp } from "./mapLink";
+import StoryPanel from "./StoryPanel";
+import type { HajkApp } from "./view";
 
 interface Props {
   app: HajkApp;
   map: OlMap;
   options: {
     title?: string;
-    /** The document that readers of this map see. */
-    document?: string;
-    folder?: string;
+    /** The story that readers of this map see. */
+    story?: string;
     visibleAtStart?: boolean;
   };
 }
@@ -31,7 +30,7 @@ const clamp = (width: number) =>
   Math.round(Math.min(window.innerWidth * 0.7, Math.max(360, width)));
 
 /**
- * A document docked beside the map. Readers and writers share the view; the
+ * A story docked beside the map. Readers and writers share the view; the
  * latter can switch on editing.
  */
 export default function MapStory({ app, map, options }: Props) {
@@ -120,14 +119,7 @@ export default function MapStory({ app, map, options }: Props) {
               </IconButton>
             </Box>
             <Box sx={{ flex: 1, minHeight: 0 }}>
-              <DocumentView
-                app={app}
-                map={map}
-                initial={{
-                  folder: options.folder ?? "",
-                  name: options.document ?? "",
-                }}
-              />
+              <StoryPanel app={app} map={map} initial={options.story ?? ""} />
             </Box>
             {!narrow && (
               <Box

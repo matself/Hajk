@@ -278,28 +278,58 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-  /informative/draft/{name}:
+  /stories/load/{name}:
     get:
       tags:
-        - Admin - Informative/DocumentHandler
+        - MapStory
       parameters:
         - name: name
           in: path
           required: true
           schema:
             type: string
+            pattern: "^[A-Za-z0-9_-]+$"
       responses:
         200:
-          description: The draft, or null
+          description: The published story
+  /stories/list:
+    get:
+      tags:
+        - MapStory
+      responses:
+        200:
+          description: Every story and the map it belongs to
+  /stories/create:
+    post:
+      tags:
+        - MapStory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, map]
+              properties:
+                name:
+                  type: string
+                  pattern: "^[A-Za-z0-9_-]+$"
+                map:
+                  type: string
+      responses:
+        200:
+          description: Created
+  /stories/save/{name}:
     put:
       tags:
-        - Admin - Informative/DocumentHandler
+        - MapStory
       parameters:
         - name: name
           in: path
           required: true
           schema:
             type: string
+            pattern: "^[A-Za-z0-9_-]+$"
       requestBody:
         required: true
         content:
@@ -308,51 +338,48 @@ paths:
               type: object
       responses:
         200:
-          description: Draft saved
-    delete:
+          description: Published
+  /stories/image/{name}:
+    post:
       tags:
-        - Admin - Informative/DocumentHandler
+        - MapStory
       parameters:
         - name: name
           in: path
           required: true
           schema:
             type: string
+            pattern: "^[A-Za-z0-9_-]+$"
+      requestBody:
+        content:
+          image/jpeg: {}
       responses:
         200:
-          description: Draft removed
-  /informative/draft/{folder}/{name}:
+          description: The path of the saved image below the upload folder
+  /stories/draft/{name}:
     get:
       tags:
-        - Admin - Informative/DocumentHandler
+        - MapStory
       parameters:
-        - name: folder
-          in: path
-          required: true
-          schema:
-            type: string
         - name: name
           in: path
           required: true
           schema:
             type: string
+            pattern: "^[A-Za-z0-9_-]+$"
       responses:
         200:
           description: The draft, or null
     put:
       tags:
-        - Admin - Informative/DocumentHandler
+        - MapStory
       parameters:
-        - name: folder
-          in: path
-          required: true
-          schema:
-            type: string
         - name: name
           in: path
           required: true
           schema:
             type: string
+            pattern: "^[A-Za-z0-9_-]+$"
       requestBody:
         required: true
         content:
@@ -361,24 +388,20 @@ paths:
               type: object
       responses:
         200:
-          description: Draft saved
+          description: Saved
     delete:
       tags:
-        - Admin - Informative/DocumentHandler
+        - MapStory
       parameters:
-        - name: folder
-          in: path
-          required: true
-          schema:
-            type: string
         - name: name
           in: path
           required: true
           schema:
             type: string
+            pattern: "^[A-Za-z0-9_-]+$"
       responses:
         200:
-          description: Draft removed
+          description: Deleted
   /informative/delete/{name}:
     delete:
       tags:
