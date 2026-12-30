@@ -32,6 +32,7 @@ Dokumentet står i en panel till vänster och kartan krymper till resten av skä
 
 Läsare och skrivare ser samma text. **Kartan följer texten** gör att kartan visar kartlänken i det kapitel man
 läser, eller i kapitlet ovanför. Det är påslaget vid läsning och avslaget vid redigering.
+Efter texten finns tomrum, så att även korta kapitel i slutet kan scrollas upp dit där kartan följer dem.
 
 ## Redigera, utkast och publicera
 
