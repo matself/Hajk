@@ -120,10 +120,10 @@ export default function DocumentView({ app, map, initial }: Props) {
     [app, map]
   );
 
-  // The map follows the chapter that is being read.
+  // Shows the map link of the chapter that is being read.
   const followText = useCallback(() => {
     const box = scroller.current;
-    if (!box || !doc || !follow) return;
+    if (!box || !doc) return;
     const line = box.getBoundingClientRect().top + box.clientHeight * 0.3;
     let current: string | undefined;
     for (const section of box.querySelectorAll<HTMLElement>("[data-path]")) {
@@ -137,7 +137,7 @@ export default function DocumentView({ app, map, initial }: Props) {
       shown.current = link;
       show(link);
     }
-  }, [doc, follow, show]);
+  }, [doc, show]);
 
   const scrollTo = (selector: string) =>
     scroller.current
@@ -310,7 +310,13 @@ export default function DocumentView({ app, map, initial }: Props) {
               <Switch
                 size="small"
                 checked={follow}
-                onChange={(e) => setFollow(e.target.checked)}
+                onChange={(e) => {
+                  setFollow(e.target.checked);
+                  if (!e.target.checked) return;
+                  // The map may have been moved by hand in the meantime.
+                  shown.current = "";
+                  followText();
+                }}
               />
             }
             label="Kartan följer texten"
@@ -352,13 +358,19 @@ export default function DocumentView({ app, map, initial }: Props) {
 
       <Box
         ref={scroller}
-        onScroll={followText}
+        onScroll={follow ? followText : undefined}
         onClickCapture={onLinkClick}
         sx={{
           flex: 1,
           overflow: "auto",
           px: 3,
           py: 2,
+          // Room after the text, so that short chapters at the end can be
+          // scrolled up to the line where the map follows them.
+          containerType: "size",
+          "&::after": follow
+            ? { content: '""', display: "block", height: "70cqh" }
+            : undefined,
           // Hajk turns text selection off in places.
           userSelect: "text",
           "& .chapter-text": { outline: "none", overflowWrap: "break-word" },
