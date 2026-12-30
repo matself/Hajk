@@ -1,4 +1,5 @@
 import type OlMap from "ol/Map";
+import { switchLayers } from "./switchLayers";
 
 export interface HajkApp {
   config: { activeMap: string; appConfig: { mapserviceBase: string } };
@@ -34,28 +35,31 @@ export function currentView(app: HajkApp, map: OlMap): View {
   };
 }
 
+/** The same flight time as Genvägar uses. */
+const DURATION = 1500;
+
 /** Counts the views shown, to tell whether a newer one has taken over. */
 let latest = 0;
+/** Stops a layer switch that is still fading. */
+let stopSwitch = () => {};
 
 export function showView(app: HajkApp, map: OlMap, view: View) {
   const mine = ++latest;
   const olView = map.getView();
   olView.cancelAnimations();
+  stopSwitch();
   // Layers go last. A layer change makes Hajk write the current view to the
   // address bar, which during the animation would be a half-way position.
   olView.animate(
-    { center: view.center, zoom: view.zoom, duration: 800 },
+    { center: view.center, zoom: view.zoom, duration: DURATION },
     () => {
       if (mine !== latest) return;
-      app.setLayerVisibilityFromParams(
-        view.layers.join(","),
-        JSON.stringify(view.groups ?? {})
-      );
+      stopSwitch = switchLayers(app, map, view);
     }
   );
 }
 
-const layer = (map: OlMap, id: string) =>
+export const layer = (map: OlMap, id: string) =>
   map
     .getLayers()
     .getArray()
