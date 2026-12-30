@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Client/Backend/Admin: A new plugin, `MapStory`, shows a story beside the map: chapters of text, each of which can set the map view and layers, followed as the reader scrolls. Stories have their own format (`App_Data/stories`, `/api/v2/stories`), are written in the map with drafts and publishing, and belong to one map; images can be uploaded with a caption and a source and are enlarged on click; publishing is refused if a view uses layers the map lacks. Admin chooses the story under Verktyg ("Kartberättelse"), with the new `url_stories` key in `config.json`. See `docs/map-story.md`.
+- Client/Backend/Admin: A new plugin, `MapStory`, shows a story beside the map: chapters of text, each of which can set the map view and layers, followed as the reader scrolls. Stories have their own format (`App_Data/stories`, `/api/v2/stories`), are written in the map with drafts and publishing, and belong to one map; images can be uploaded with a caption and a source and are enlarged on click; publishing is refused if a view uses layers the map lacks. Admin chooses the story under Verktyg ("Kartberättelse"), with the new `url_stories` key in `config.json`. See `docs/admin-tool-mapstory.md`.
 
 - Docs: Reference for the two hand-written configuration files, the client's `appConfig.json` and Admin's `config.json` (`docs/admin-config-appconfig.md`, also in the Admin manual), with JSON Schemas in `docs/schemas/` that VS Code applies to them and to their Docker variants through `.vscode/settings.json`. The keys were previously only discoverable by reading the code.
 

@@ -26,7 +26,7 @@ Det här är panelen som öppnas via knappen **Verktyg** i [Kartinställningar](
 | infodialog      | Informationsdialoger                              | `tools/infodialog.jsx`            |      |
 | layercomparer   | Lagerjämförare                                    | `tools/layercomparer.jsx`         |      |
 | mapillary       | Mapillary gatuvy                                  | `tools/mapillary.jsx`             |      |
-| mapstory        | [Kartberättelse](map-story.md)                    | `tools/mapstory.jsx`              |      |
+| mapstory        | [Kartberättelse](admin-tool-mapstory.md)                    | `tools/mapstory.jsx`              |      |
 | measurer        | Mät                                               | `tools/measurer.jsx`              |      |
 | routing         | Navigation                                        | `tools/routing.jsx`               |      |
 | information     | Om kartan                                         | `tools/information.jsx`           |      |
