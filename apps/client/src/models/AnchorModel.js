@@ -256,9 +256,12 @@ class AnchorModel {
     this.#currentQPc && url.searchParams.append("q_pc", this.#currentQPc);
 
     // Occasionally we may want to prevent hash update, but it's off by default
+    // FORK: nor while the view is animating. The hashchange listener would
+    // then move the map back to the half-way position written here.
     if (
       this.#app.config.mapConfig.map.enableAppStateInHash === true &&
-      preventHashUpdate === false
+      preventHashUpdate === false &&
+      !this.#map.getView().getAnimating()
     ) {
       // We want to update the URL with new hash value only
       // if the newly calculated hash differs from the one that

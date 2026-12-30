@@ -38,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Client: With `enableAppStateInHash` on, the map could stop half-way between two places when a new move started shortly after another, for instance when scrolling a DocumentEditor document. The address bar was written while the view was animating, and the `hashchange` listener then moved the map to that position. The hash is no longer written during an animation.
 - Client: A Dela link no longer drags along the `#` part the map was opened with. Without live hash updates that old part overrode the new position, zoom and layers for the recipient.
 - Client + Admin: Legends (LayerSwitcher and Print) now load for QGIS Server layers. GetLegendGraphic was sent with a hardcoded `VERSION=1.0.0`, which QGIS Server rejects with 400 Bad Request; QGIS layers now use `VERSION=1.3.0`. Admin's server type dropdown now shows "QGIS server" instead of "qgis" (stored value unchanged).
 - Client: `.gitattributes` now marks `*.ico` as binary, so Git no longer applies line-ending conversion to a replaced `favicon.ico` and corrupts it. Same line as upstream's open [PR #1963](https://github.com/hajkmap/Hajk/pull/1963).
