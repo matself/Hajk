@@ -26,6 +26,7 @@ Det här är panelen som öppnas via knappen **Verktyg** i [Kartinställningar](
 | infodialog      | Informationsdialoger                              | `tools/infodialog.jsx`            |      |
 | layercomparer   | Lagerjämförare                                    | `tools/layercomparer.jsx`         |      |
 | mapillary       | Mapillary gatuvy                                  | `tools/mapillary.jsx`             |      |
+| mapstory        | [Kartberättelse](admin-tool-mapstory.md)                    | `tools/mapstory.jsx`              |      |
 | measurer        | Mät                                               | `tools/measurer.jsx`              |      |
 | routing         | Navigation                                        | `tools/routing.jsx`               |      |
 | information     | Om kartan                                         | `tools/information.jsx`           |      |
@@ -105,4 +106,4 @@ Färdiga hittills:
 
 ---
 
-_Detta dokument beskriver läget i koden per 2026-09-02. Om `tooloptions.jsx` ändras (nytt verktyg tillagt/borttaget) bör tabellen ovan uppdateras._
+_Detta dokument beskriver läget i koden per 2026-12-30. Om `tooloptions.jsx` ändras (nytt verktyg tillagt/borttaget) bör tabellen ovan uppdateras._

@@ -561,6 +561,12 @@ class App extends React.PureComponent {
   componentDidCatch(_error) {}
 
   bindHandlers() {
+    this.globalObserver.subscribe("core.setDockedPanelWidth", (width) => {
+      this.setState({ dockedPanelWidth: width }, () =>
+        this.appModel.map.updateSize()
+      );
+    });
+
     // Extend the hajkPublicApi with a couple of things that are available now
     window.hajkPublicApi = {
       ...window.hajkPublicApi,
@@ -1222,6 +1228,9 @@ class App extends React.PureComponent {
 
   render() {
     const { config } = this.props;
+    // Room taken by a panel docked to the left of the map.
+    const dockedWidth = this.state.dockedPanelWidth ?? 0;
+    const drawerWidth = this.drawerIsLocked() ? DRAWER_WIDTH : 0;
 
     // If clean===true, some components won't be rendered below
     const clean = config.mapConfig.map.clean;
@@ -1274,10 +1283,22 @@ class App extends React.PureComponent {
           />
           <SrShortcuts globalObserver={this.globalObserver}></SrShortcuts>
           {this.renderDrawer()}
+          {/* Plugins render a docked panel into this element. */}
+          <Box
+            id="docked-panel"
+            sx={{
+              position: "absolute",
+              top: 0,
+              bottom: 0,
+              left: drawerWidth,
+              width: dockedWidth,
+              zIndex: 4,
+            }}
+          />
           <AppBox
             id="appBox"
             sx={{
-              left: this.drawerIsLocked() ? DRAWER_WIDTH : 0,
+              left: drawerWidth + dockedWidth,
             }}
           >
             <StyledHeader
@@ -1442,7 +1463,7 @@ class App extends React.PureComponent {
             tabIndex="0"
             role="application"
             sx={{
-              left: this.drawerIsLocked() ? DRAWER_WIDTH : 0,
+              left: drawerWidth + dockedWidth,
             }}
           ></MapContainer>
           {clean === false && (

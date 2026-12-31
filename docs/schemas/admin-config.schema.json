@@ -212,7 +212,8 @@
         "url_base",
         "url_client_ui",
         "url_document_list",
-        "url_folder_list"
+        "url_folder_list",
+        "url_stories"
       ],
       "properties": {
         "_comment": {
@@ -265,6 +266,10 @@
         "url_document_list": {
           "type": "string",
           "description": "Listar dokument."
+        },
+        "url_stories": {
+          "type": "string",
+          "description": "Adressen till MapStorys berättelser."
         },
         "url_folder_list": {
           "type": "string",

@@ -17,6 +17,7 @@ import Information from "./tools/information.jsx";
 // import Informative from "./tools/informative.jsx";
 import Location from "./tools/location.jsx";
 import Mapillary from "./tools/mapillary.jsx";
+import MapStory from "./tools/mapstory.jsx";
 import Search from "./tools/search.jsx";
 import StreetView from "./tools/streetview.jsx";
 import Preset from "./tools/preset.jsx";
@@ -117,6 +118,8 @@ class ToolOptions extends Component {
         return <Location parent={this} model={this.props.model} />;
       case "mapillary":
         return <Mapillary parent={this} model={this.props.model} />;
+      case "mapstory":
+        return <MapStory parent={this} model={this.props.model} />;
       case "search":
         return <Search parent={this} model={this.props.model} />;
       case "streetview":
@@ -189,6 +192,7 @@ class ToolOptions extends Component {
       anchor: "Dela",
       documenthandler: "Dokumenthanterare",
       dummy: "Dummy (testplugin)",
+      mapstory: "Kartberättelse",
       externalLinks: "Externa kartlänkar",
       fmeserver: "FME-server",
       streetview: "Google Street View",

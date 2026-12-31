@@ -50,6 +50,7 @@
     "url_map_settings": "http://localhost:3002/api/v2/settings/mapsettings",
     "url_tool_settings": "http://localhost:3002/api/v2/settings/toolsettings",
     "url_folder_list": "http://localhost:3002/api/v2/informative/folderlist",
+    "url_stories": "http://localhost:3002/api/v2/stories",
     "url_document_list": "http://localhost:3002/api/v2/informative/list",
     "url_client_ui": "http://localhost:3002/",
     "authentication_active": false,

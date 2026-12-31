@@ -278,6 +278,130 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /stories/load/{name}:
+    get:
+      tags:
+        - MapStory
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_-]+$"
+      responses:
+        200:
+          description: The published story
+  /stories/list:
+    get:
+      tags:
+        - MapStory
+      responses:
+        200:
+          description: Every story and the map it belongs to
+  /stories/create:
+    post:
+      tags:
+        - MapStory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, map]
+              properties:
+                name:
+                  type: string
+                  pattern: "^[A-Za-z0-9_-]+$"
+                map:
+                  type: string
+      responses:
+        200:
+          description: Created
+  /stories/save/{name}:
+    put:
+      tags:
+        - MapStory
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_-]+$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        200:
+          description: Published
+  /stories/image/{name}:
+    post:
+      tags:
+        - MapStory
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_-]+$"
+      requestBody:
+        content:
+          image/jpeg: {}
+      responses:
+        200:
+          description: The path of the saved image below the upload folder
+  /stories/draft/{name}:
+    get:
+      tags:
+        - MapStory
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_-]+$"
+      responses:
+        200:
+          description: The draft, or null
+    put:
+      tags:
+        - MapStory
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_-]+$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        200:
+          description: Saved
+    delete:
+      tags:
+        - MapStory
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[A-Za-z0-9_-]+$"
+      responses:
+        200:
+          description: Deleted
   /informative/delete/{name}:
     delete:
       tags:

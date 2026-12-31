@@ -189,6 +189,7 @@ Vanliga nycklar:
 | `url_map_create`, `url_map_duplicate`, `url_map_delete`           | Skapa, duplicera och ta bort kartor.                                                      |
 | `url_map_settings`, `url_tool_settings`, `url_layermenu_settings` | Spara kartinställningar, verktyg och lagermeny.                                           |
 | `url_document_list`, `url_folder_list`                            | Dokument och mappar till dokumentverktyget.                                               |
+| `url_stories`                                                     | Berättelserna till verktyget Kartberättelse.                                              |
 | `url_base`                                                        | `/api/v2`, används av FME-verktygets formulär.                                            |
 | `url_client_ui`                                                   | Klientens adress, för länken som öppnar kartan.                                           |
 | `authentication_active`                                           | `true` om Admin ska hämta AD-grupper. Kräver då även `url_available_ad_groups`.           |

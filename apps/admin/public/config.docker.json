@@ -50,6 +50,7 @@
     "url_map_settings": "/api/v2/settings/mapsettings",
     "url_tool_settings": "/api/v2/settings/toolsettings",
     "url_folder_list": "/api/v2/informative/folderlist",
+    "url_stories": "/api/v2/stories",
     "url_document_list": "/api/v2/informative/list",
     "url_client_ui": "/",
     "authentication_active": false,

@@ -11,6 +11,9 @@ export default defineConfig({
   server: {
     port: 3000,
     open: false,
+    // The MapStory plugin needs the API on its own origin,
+    // otherwise the admin session cookie isn't sent.
+    proxy: { "/api": "http://localhost:3002" },
   },
   resolve: {
     alias: {
